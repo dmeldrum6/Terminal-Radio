@@ -1570,13 +1570,13 @@ function playStation(index) {
   if (state.audioCtx?.state === 'suspended') state.audioCtx.resume();
 
   audio.pause();
-  audio.src = s.url_resolved || s.url;
+  // Try url_resolved first, fall back to url — both are attempted before surfacing an error
+  const urls = [...new Set([s.url_resolved, s.url].filter(Boolean))];
+  state.streamUrls = urls;
+  state.streamUrlIndex = 0;
+  audio.src = urls[0];
   audio.volume = state.muted ? 0 : state.volume;
-  audio.play().catch(() => {
-    // fallback to original url
-    audio.src = s.url;
-    audio.play().catch(err => setStatus('STREAM ERROR: ' + err.message));
-  });
+  audio.play().catch(() => tryNextUrl(s));
 
   state.isPlaying = true;
   updateNowPlaying(s);
@@ -1591,6 +1591,29 @@ function playStation(index) {
   state.animFrame = requestAnimationFrame(drawAnalyser);
 
   setStatus(`STREAMING: ${s.name}`);
+}
+
+function tryNextUrl(station) {
+  state.streamUrlIndex = (state.streamUrlIndex || 0) + 1;
+  if (state.streamUrlIndex < (state.streamUrls || []).length) {
+    audio.src = state.streamUrls[state.streamUrlIndex];
+    audio.play().catch(() => tryNextUrl(station));
+  } else {
+    // All URLs exhausted — surface an error, stay on the failed station
+    showStreamError(station);
+  }
+}
+
+function showStreamError(station) {
+  state.isPlaying = false;
+  updatePlayBtn();
+  els.npDisc.classList.remove('spinning');
+  setStatus(`⚠ STREAM UNAVAILABLE: ${station.name}`);
+  els.errorBar.textContent = `⚠ STREAM UNAVAILABLE — "${station.name}" could not be reached. Choose another station.`;
+  els.errorBar.classList.add('show');
+  setTimeout(() => els.errorBar.classList.remove('show'), 6000);
+  cancelAnimationFrame(state.animFrame);
+  startIdleViz();
 }
 
 function stopPlayback() {
@@ -1738,7 +1761,7 @@ document.querySelectorAll('.quick-link').forEach(ql => {
 });
 
 audio.addEventListener('ended', () => { if (state.isPlaying && state.currentIndex < state.stations.length - 1) playStation(state.currentIndex + 1); });
-audio.addEventListener('error', () => { if (!state.isPlaying) return; setStatus('STREAM ERROR — TRYING NEXT...'); setTimeout(() => { if (state.isPlaying) els.btnNext.click(); }, 1500); });
+audio.addEventListener('error', () => { if (!state.isPlaying || !state.currentStation) return; tryNextUrl(state.currentStation); });
 audio.addEventListener('waiting', () => { if (state.isPlaying) setStatus('BUFFERING...'); });
 audio.addEventListener('playing', () => setStatus(`STREAMING: ${state.currentStation?.name || ''}`));
 
