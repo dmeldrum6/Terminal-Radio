@@ -906,6 +906,10 @@
 
   .error-bar.show { display: block; }
 
+  /* Mobile-only elements hidden on desktop */
+  #mobile-nav { display: none; }
+  #mobile-mini-player { display: none; }
+
   /* Responsive — collapse nowplaying panel on small screens */
   @media (max-width: 900px) {
     #app {
@@ -919,6 +923,18 @@
   }
 
   @media (max-width: 600px) {
+    #header {
+      position: sticky;
+      top: 0;
+      z-index: 300;
+      padding: 8px 14px;
+      gap: 10px;
+    }
+
+    .logo { font-size: 16px; letter-spacing: 2px; }
+    .hex-decor#header-hex { display: none; }
+    .header-time { font-size: 11px; }
+
     #app {
       grid-template-columns: 1fr;
       grid-template-areas:
@@ -926,7 +942,151 @@
         "main"
         "footer";
     }
-    #sidebar { display: none; }
+
+    #main {
+      padding-bottom: 116px; /* space for mini-player + mobile nav */
+    }
+
+    /* Sidebar becomes a fixed overlay panel */
+    #sidebar {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      flex-direction: column;
+      overflow-y: auto;
+      padding-top: 52px;  /* below sticky header */
+      padding-bottom: 116px; /* above nav+mmp */
+    }
+    #sidebar.mob-active { display: flex; }
+
+    /* Sidebar tag cloud gets more height on mobile */
+    #sidebar .tag-cloud { max-height: none; flex: 1; }
+
+    /* Now playing becomes a fixed overlay panel */
+    #nowplaying {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      flex-direction: column;
+      overflow-y: auto;
+      padding-top: 52px;
+      padding-bottom: 116px;
+    }
+    #nowplaying.mob-active { display: flex; }
+
+    /* Footer minimal on mobile */
+    #footer {
+      padding: 4px 10px;
+      font-size: 9px;
+      flex-wrap: wrap;
+      gap: 3px;
+    }
+    #footer .sep { display: none; }
+
+    /* ── Mobile mini player ── */
+    #mobile-mini-player {
+      display: none;
+      position: fixed;
+      bottom: 50px;
+      left: 0; right: 0;
+      height: 58px;
+      background: var(--bg2);
+      border-top: 1px solid var(--cyan-dark);
+      border-bottom: 1px solid var(--border);
+      z-index: 250;
+      align-items: center;
+      padding: 0 14px;
+      gap: 12px;
+      box-shadow: 0 -6px 24px rgba(0,240,255,0.12);
+    }
+    #mobile-mini-player.visible { display: flex; }
+
+    .mmp-info { flex: 1; min-width: 0; }
+    .mmp-status {
+      font-size: 9px;
+      letter-spacing: 2px;
+      color: var(--cyan-dim);
+      text-transform: uppercase;
+    }
+    .mmp-name {
+      font-size: 13px;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 2px;
+    }
+    .mmp-controls { display: flex; align-items: center; gap: 6px; }
+    .mmp-btn {
+      background: transparent;
+      border: 1px solid var(--cyan-dark);
+      color: var(--cyan-dim);
+      font-size: 14px;
+      width: 34px; height: 34px;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .mmp-btn:hover, .mmp-btn:active {
+      border-color: var(--cyan);
+      color: var(--cyan);
+      background: rgba(0,240,255,0.1);
+    }
+    .mmp-play {
+      border-color: var(--cyan);
+      color: var(--cyan);
+      width: 40px; height: 40px;
+      font-size: 16px;
+      box-shadow: 0 0 8px var(--cyan-dark);
+    }
+
+    /* ── Mobile bottom nav ── */
+    #mobile-nav {
+      display: flex;
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      height: 50px;
+      background: var(--bg2);
+      border-top: 1px solid var(--border-bright);
+      z-index: 300;
+    }
+    .mob-tab {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      background: transparent;
+      border: none;
+      color: var(--text-dim);
+      font-family: var(--font-mono);
+      cursor: pointer;
+      transition: all 0.15s;
+      padding: 0;
+    }
+    .mob-tab-icon { font-size: 16px; line-height: 1; }
+    .mob-tab-label { font-size: 8px; letter-spacing: 1.5px; text-transform: uppercase; }
+    .mob-tab.active {
+      color: var(--cyan);
+      text-shadow: var(--glow);
+    }
+    .mob-tab.active .mob-tab-icon {
+      text-shadow: var(--glow-strong);
+    }
+    .mob-tab-np-dot {
+      display: none;
+      width: 5px; height: 5px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 6px var(--cyan);
+      position: absolute;
+      top: 6px; right: calc(50% - 16px);
+    }
+    .mob-tab-np-dot.visible { display: block; }
+    #mob-tab-nowplaying { position: relative; }
   }
 
   /* Flicker animation for logo */
@@ -1114,6 +1274,36 @@
       <button class="btn btn-full" id="btn-copy-url" style="margin-top:4px;font-size:10px">[ COPY STREAM URL ]</button>
     </div>
   </aside>
+
+  <!-- ══ MOBILE MINI PLAYER ══ -->
+  <div id="mobile-mini-player">
+    <div class="mmp-info">
+      <div class="mmp-status" id="mmp-status">NO SIGNAL</div>
+      <div class="mmp-name" id="mmp-name">SELECT A STATION TO PLAY</div>
+    </div>
+    <div class="mmp-controls">
+      <button class="mmp-btn" id="mmp-prev" title="Previous">⏮</button>
+      <button class="mmp-btn mmp-play" id="mmp-play" title="Play/Stop">▶</button>
+      <button class="mmp-btn" id="mmp-next" title="Next">⏭</button>
+    </div>
+  </div>
+
+  <!-- ══ MOBILE BOTTOM NAV ══ -->
+  <nav id="mobile-nav">
+    <button class="mob-tab" data-tab="browse" id="mob-tab-browse">
+      <span class="mob-tab-icon">⊞</span>
+      <span class="mob-tab-label">BROWSE</span>
+    </button>
+    <button class="mob-tab active" data-tab="stations" id="mob-tab-stations">
+      <span class="mob-tab-icon">◈</span>
+      <span class="mob-tab-label">STATIONS</span>
+    </button>
+    <button class="mob-tab" data-tab="nowplaying" id="mob-tab-nowplaying">
+      <div class="mob-tab-np-dot" id="mob-np-dot"></div>
+      <span class="mob-tab-icon">▶</span>
+      <span class="mob-tab-label">NOW PLAYING</span>
+    </button>
+  </nav>
 
   <!-- ══ FOOTER ══ -->
   <footer id="footer">
@@ -1492,6 +1682,7 @@ async function loadMode(mode) {
     }
     renderStations(data || []);
     setStatus(`LOADED ${(data||[]).length} STATIONS`);
+    if (window.innerWidth <= 600) setMobileTab('stations');
   } catch (e) {
     showError('FETCH ERROR: ' + e.message);
   }
@@ -1505,6 +1696,7 @@ async function searchByTag(tag) {
     const data = await apiFetch(`/json/stations/bytag/${encodeURIComponent(tag)}?order=clickcount&reverse=true&limit=100&hidebroken=true`);
     renderStations(data || []);
     setStatus(`${(data||[]).length} STATIONS FOR TAG: ${tag.toUpperCase()}`);
+    if (window.innerWidth <= 600) setMobileTab('stations');
   } catch (e) {
     showError('FETCH ERROR: ' + e.message);
   }
@@ -1538,6 +1730,7 @@ async function doSearch() {
     const data = await apiFetch(`/json/stations/search?${params}`);
     renderStations(data || []);
     setStatus(`SEARCH COMPLETE: ${(data||[]).length} RESULTS`);
+    if (window.innerWidth <= 600) setMobileTab('stations');
   } catch (e) {
     showError('SEARCH ERROR: ' + e.message);
   }
@@ -1675,6 +1868,7 @@ function updateNowPlaying(s) {
   }
 
   disc.classList.add('spinning');
+  updateMiniPlayer();
 
   // Update vote button
   els.btnVote.textContent = state.votedUUIDs.has(s.stationuuid)
@@ -1685,6 +1879,7 @@ function updateNowPlaying(s) {
 function updatePlayBtn() {
   els.btnPlay.textContent = state.isPlaying ? '■' : '▶';
   els.npDisc.classList.toggle('spinning', state.isPlaying);
+  updateMiniPlayer();
 }
 
 // ── Voting ──
@@ -1790,6 +1985,50 @@ function escHtml(s) {
 function fmtNum(n) {
   return Number(n).toLocaleString();
 }
+
+// ── Mobile Tab Navigation ──
+const mobileNav = $('mobile-nav');
+const mobileMiniPlayer = $('mobile-mini-player');
+const mmpName = $('mmp-name');
+const mmpStatus = $('mmp-status');
+const mmpPlayBtn = $('mmp-play');
+const mmpPrevBtn = $('mmp-prev');
+const mmpNextBtn = $('mmp-next');
+const mobNpDot = $('mob-np-dot');
+
+let activeMobTab = 'stations';
+
+function setMobileTab(tab) {
+  activeMobTab = tab;
+  document.querySelectorAll('.mob-tab').forEach(t =>
+    t.classList.toggle('active', t.dataset.tab === tab));
+  const sidebar = $('sidebar');
+  const nowplaying = $('nowplaying');
+  sidebar.classList.toggle('mob-active', tab === 'browse');
+  nowplaying.classList.toggle('mob-active', tab === 'nowplaying');
+}
+
+document.querySelectorAll('.mob-tab').forEach(t =>
+  t.addEventListener('click', () => setMobileTab(t.dataset.tab)));
+
+mmpPlayBtn.addEventListener('click', () => els.btnPlay.click());
+mmpPrevBtn.addEventListener('click', () => els.btnPrev.click());
+mmpNextBtn.addEventListener('click', () => els.btnNext.click());
+
+function updateMiniPlayer() {
+  const s = state.currentStation;
+  if (s) {
+    mobileMiniPlayer.classList.add('visible');
+    mmpName.textContent = s.name || 'UNKNOWN STATION';
+    mmpStatus.textContent = state.isPlaying ? '▶  STREAMING' : '■  STOPPED';
+    mmpPlayBtn.textContent = state.isPlaying ? '■' : '▶';
+    mobNpDot.classList.toggle('visible', state.isPlaying);
+  } else {
+    mobileMiniPlayer.classList.remove('visible');
+    mobNpDot.classList.remove('visible');
+  }
+}
+
 
 // ── Init ──
 async function init() {
