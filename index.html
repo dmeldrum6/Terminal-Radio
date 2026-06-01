@@ -1323,7 +1323,7 @@
 //  GRID.FM — TRON RADIO TERMINAL
 // ═══════════════════════════════════════════════════════════════
 
-const API_SERVERS = [
+const API_SERVERS_FALLBACK = [
   'https://de1.api.radio-browser.info',
   'https://nl1.api.radio-browser.info',
   'https://at1.api.radio-browser.info',
@@ -1341,6 +1341,7 @@ const POPULAR_TAGS = [
 // ── State ──
 const state = {
   apiBase: null,
+  serverList: [...API_SERVERS_FALLBACK],
   stations: [],
   currentIndex: -1,
   currentStation: null,
@@ -1492,7 +1493,7 @@ function setupAudioContext() {
 
 // ── API utilities ──
 async function apiFetch(path, retries = 0) {
-  const servers = API_SERVERS;
+  const servers = state.serverList;
   const base = state.apiBase || servers[0];
   const url = `${base}${path}`;
   try {
@@ -1515,9 +1516,34 @@ async function apiFetch(path, retries = 0) {
 }
 
 // ── Server discovery ──
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+async function fetchServerList() {
+  try {
+    const res = await fetch('https://all.api.radio-browser.info/json/servers', {
+      headers: { 'User-Agent': 'GRIDFM/1.0' },
+      signal: AbortSignal.timeout(4000),
+    });
+    if (!res.ok) throw new Error('non-ok');
+    const data = await res.json();
+    const servers = data.map(s => `https://${s.name}`).filter(Boolean);
+    if (servers.length > 0) return shuffle(servers);
+  } catch {}
+  return shuffle([...API_SERVERS_FALLBACK]);
+}
+
 async function discoverServer() {
-  setStatus('SCANNING NODES...');
-  for (const server of API_SERVERS) {
+  setStatus('DISCOVERING NODES...');
+  state.serverList = await fetchServerList();
+  setStatus(`SCANNING ${state.serverList.length} NODES...`);
+
+  for (const server of state.serverList) {
     try {
       const res = await fetch(`${server}/json/stats`, {
         headers: { 'User-Agent': 'GRIDFM/1.0' }, signal: AbortSignal.timeout(3000)
