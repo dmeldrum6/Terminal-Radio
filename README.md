@@ -4,7 +4,7 @@ A cyberpunk-styled internet radio player built as a single HTML file. No build s
 
 ## Screenshot
 
-<img width="1915" height="907" alt="image" src="https://github.com/user-attachments/assets/bd2297bd-3fff-4f9d-85ce-2208bc94f4b4" />
+<img width="1915" height="906" alt="image" src="https://github.com/user-attachments/assets/a03d221a-aced-4563-a61b-87f40dad0ddc" />
 
 ## Features
 
