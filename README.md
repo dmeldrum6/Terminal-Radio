@@ -9,6 +9,7 @@ A cyberpunk-styled internet radio player built as a single HTML file. No build s
 ## Features
 
 - **Browse & Search** — search by station name or tag, filter by country, codec, and bitrate
+- **HLS Streams** — played natively where supported, otherwise via [hls.js](https://github.com/video-dev/hls.js) (loaded on demand, pinned with Subresource Integrity)
 - **Browse Modes** — Top Stations, Most Voted, Recently Played, Recently Updated, Favorites
 - **Favorites** — star any station; favorites are saved in `localStorage` and refreshed from the API when opened
 - **Genre Tag Cloud** — one-click browsing across 29 popular genre tags
@@ -16,10 +17,14 @@ A cyberpunk-styled internet radio player built as a single HTML file. No build s
 - **Media Session** — lock-screen / notification controls and hardware media keys (play, pause, previous, next)
 - **Now Playing Panel** — station art/favicon, rotating disc animation, play/stop/prev/next controls, volume slider with mute
 - **Voting** — vote for stations directly from the UI; votes are persisted in `localStorage`
-- **Copy Stream URL** — copies the resolved stream URL to the clipboard
-- **Automatic API Failover** — discovers live Radio Browser API nodes at startup and falls back to backup nodes on error or timeout
+- **Copy Stream URL / Share Link** — copy the stream URL, or a link that opens the app on that station
+- **Deep Links** — `#station=<uuid>` selects a station and `#tag=<tag>` opens a genre, e.g. `index.html#tag=jazz`
+- **Remembers You** — volume, mute, browse mode and the last station are restored on your next visit
+- **Keyboard Shortcuts** — Space play/stop, ←/→ previous/next, ↑/↓ volume, M mute, F favorite, / search, ? help
+- **Accessible** — keyboard-operable controls, screen-reader labels and announcements, WCAG AA text contrast, and `prefers-reduced-motion` support
+- **Automatic API Failover** — probes all Radio Browser API nodes in parallel at startup, uses the fastest, and falls back to the others on error or timeout
 - **Stream Fallbacks** — tries each station's resolved and original URLs, upgrading `http://` streams to `https://` when the page is served over HTTPS
-- **Responsive Layout** — three-column desktop view collapses to a compact player bar on tablets and a mobile layout with a bottom nav bar and floating mini-player
+- **Responsive Layout** — three-column desktop view collapses to a compact player bar on tablets and a mobile layout with a bottom nav bar and floating mini-player (safe-area aware on notched phones)
 - **Retro Aesthetics** — CRT scanlines, animated grid background, glitch effects, and neon glow — all pure CSS
 
 ## Usage
@@ -38,11 +43,11 @@ The app connects to the [Radio Browser API](https://www.radio-browser.info/) on 
 
 | Area | Description |
 |---|---|
-| **Header** | Logo, API connection status, live clock |
+| **Header** | Logo, API connection status, database station count, live clock |
 | **Sidebar** | Search form, browse mode selector, genre tag cloud |
 | **Station List** | Scrollable list of stations with codec, bitrate, country, and vote count |
 | **Now Playing** | Visualizer, station art, playback controls, station metadata |
-| **Footer** | Active API node, currently playing station, status messages |
+| **Footer** | Active API node, currently playing station, status messages, keyboard help (hidden on phones; the mini-player shows playback state) |
 
 ## Tech Stack
 
@@ -50,6 +55,7 @@ The app connects to the [Radio Browser API](https://www.radio-browser.info/) on 
 - **Web Audio API** — audio routing and frequency analysis for the visualizer
 - **Radio Browser API** — open, community-maintained database of internet radio stations
 - **Google Fonts** — Orbitron (display), Share Tech Mono (body)
+- **hls.js** — optional, fetched from jsDelivr only when an HLS station needs it
 - **CSS custom properties** — full theme defined via `--cyan`, `--green`, `--bg`, etc.
 
 ## Browser Support

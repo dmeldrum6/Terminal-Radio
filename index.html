@@ -2,14 +2,16 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>TERMINAL RADIO // GRID.FM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&display=swap">
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&display=swap');
 
   :root {
     --cyan: #00f0ff;
-    --cyan-dim: #007888;
+    --cyan-dim: #0a96aa;   /* 5.7:1 on --bg: usable for small text */
     --cyan-dark: #003844;
     --blue: #0077ff;
     --blue-dim: #003880;
@@ -20,16 +22,35 @@
     --bg2: #000d12;
     --bg3: #001520;
     --text: #80f0ff;
-    --text-dim: #2a7888;
+    --text-dim: #3a8fa0;   /* 5.4:1 on --bg */
     --border: #00f0ff44;
     --border-bright: #00f0ffaa;
     --glow: 0 0 10px #00f0ff88, 0 0 20px #00f0ff44;
     --glow-strong: 0 0 15px #00f0ffcc, 0 0 30px #00f0ff88, 0 0 60px #00f0ff44;
     --font-mono: 'Share Tech Mono', 'Courier New', monospace;
     --font-display: 'Orbitron', 'Share Tech Mono', monospace;
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --safe-left: env(safe-area-inset-left, 0px);
+    --safe-right: env(safe-area-inset-right, 0px);
   }
 
   * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  /* Keyboard focus: visible everywhere, never on mouse click */
+  :focus-visible {
+    outline: 1px solid var(--cyan);
+    outline-offset: 2px;
+    box-shadow: 0 0 8px var(--cyan-dark);
+  }
+  :focus:not(:focus-visible) { outline: none; }
+
+  .sr-only {
+    position: absolute;
+    width: 1px; height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
 
   html, body {
     background: var(--bg);
@@ -79,6 +100,7 @@
       "sidebar main nowplaying"
       "footer footer footer";
     height: 100vh;
+    height: 100dvh; /* excludes mobile browser toolbars */
     gap: 1px;
     background: var(--border);
   }
@@ -115,6 +137,7 @@
 
   .logo {
     font-family: var(--font-display);
+    line-height: 1.2;
     font-size: 22px;
     font-weight: 900;
     letter-spacing: 4px;
@@ -181,6 +204,7 @@
   }
 
   .panel-title {
+    font-weight: normal;
     font-family: var(--font-display);
     font-size: 10px;
     letter-spacing: 3px;
@@ -276,6 +300,8 @@
   }
 
   .tag {
+    background: transparent;
+    font-family: var(--font-mono);
     font-size: 10px;
     padding: 3px 8px;
     border: 1px solid var(--cyan-dark);
@@ -300,6 +326,10 @@
   }
 
   .quick-link {
+    background: transparent;
+    font-family: var(--font-mono);
+    width: 100%;
+    text-align: left;
     font-size: 11px;
     padding: 6px 10px;
     border: 1px solid transparent;
@@ -350,6 +380,7 @@
   }
 
   .list-header span { margin-left: auto; }
+  .list-header .hex-decor { color: var(--text-dim); opacity: 1; }
 
   #station-list {
     flex: 1;
@@ -409,7 +440,16 @@
     flex-direction: column;
     gap: 3px;
     min-width: 0;
+    /* it's a <button>: reset native styling */
+    background: transparent;
+    border: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
   }
+
+  .station-name, .station-tags-row { display: block; }
 
   .station-name {
     font-size: 13px;
@@ -439,8 +479,8 @@
   .station-meta .country { color: var(--text-dim); }
 
   .station-tags-row {
-    font-size: 9px;
-    color: var(--cyan-dark);
+    font-size: 10px;
+    color: var(--text-dim);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -492,7 +532,7 @@
   .vote-btn.voted { color: var(--orange); text-shadow: 0 0 8px var(--orange); }
 
   .vote-count {
-    font-size: 9px;
+    font-size: 10px;
     color: var(--text-dim);
     text-align: center;
   }
@@ -534,7 +574,7 @@
   }
 
   .list-message .big { font-size: 32px; margin-bottom: 12px; opacity: 0.3; }
-  .list-message .sub { font-size: 10px; margin-top: 6px; color: var(--cyan-dark); }
+  .list-message .sub { font-size: 10px; margin-top: 6px; color: var(--text-dim); }
 
   .spinner {
     display: inline-block;
@@ -560,6 +600,7 @@
   }
 
   .np-header {
+    font-weight: normal;
     padding: 10px 14px;
     border-bottom: 1px solid var(--border);
     font-family: var(--font-display);
@@ -687,7 +728,7 @@
   }
 
   .np-label {
-    font-size: 9px;
+    font-size: 10px;
     letter-spacing: 3px;
     color: var(--cyan-dim);
     text-transform: uppercase;
@@ -713,7 +754,7 @@
   }
 
   .np-tag {
-    font-size: 9px;
+    font-size: 10px;
     padding: 2px 6px;
     border: 1px solid var(--cyan-dark);
     color: var(--cyan-dim);
@@ -729,6 +770,9 @@
   }
 
   .vol-icon {
+    background: transparent;
+    border: none;
+    font-family: inherit;
     font-size: 14px;
     cursor: pointer;
     color: var(--text-dim);
@@ -965,7 +1009,7 @@
 
     .mmp-info { flex: 1; min-width: 0; }
     .mmp-status {
-      font-size: 9px;
+      font-size: 10px;
       letter-spacing: 2px;
       color: var(--cyan-dim);
       text-transform: uppercase;
@@ -1022,7 +1066,7 @@
       position: sticky;
       top: 0;
       z-index: 300;
-      padding: 8px 14px;
+      padding: 8px max(14px, var(--safe-right)) 8px max(14px, var(--safe-left));
       gap: 10px;
     }
 
@@ -1032,15 +1076,15 @@
 
     #app {
       grid-template-columns: 1fr;
-      grid-template-rows: auto 1fr auto;
+      grid-template-rows: auto 1fr;
       grid-template-areas:
         "header"
-        "main"
-        "footer";
+        "main";
     }
 
     #main {
-      padding-bottom: 116px; /* space for mini-player + mobile nav */
+      /* space for mini-player + mobile nav (+ the home-indicator area) */
+      padding-bottom: calc(116px + var(--safe-bottom));
     }
 
     /* Sidebar becomes a fixed overlay panel */
@@ -1052,7 +1096,7 @@
       flex-direction: column;
       overflow-y: auto;
       padding-top: 52px;  /* below sticky header */
-      padding-bottom: 116px; /* above nav+mmp */
+      padding-bottom: calc(116px + var(--safe-bottom)); /* above nav+mmp */
     }
     #sidebar.mob-active { display: flex; }
 
@@ -1068,24 +1112,21 @@
       flex-direction: column;
       overflow-y: auto;
       padding-top: 52px;
-      padding-bottom: 116px;
+      padding-bottom: calc(116px + var(--safe-bottom));
     }
     #nowplaying.mob-active { display: flex; }
 
-    /* Footer minimal on mobile */
-    #footer {
-      padding: 4px 10px;
-      font-size: 9px;
-      flex-wrap: wrap;
-      gap: 3px;
-    }
-    #footer .sep { display: none; }
+    /* The footer would sit under the fixed nav; the mini player shows its
+       information (station, connection state) instead. */
+    #footer { display: none; }
 
     /* ── Mobile mini player (base styles live in the 900px block) ── */
     #mobile-mini-player {
       position: fixed;
-      bottom: 50px;
+      bottom: calc(50px + var(--safe-bottom));
       left: 0; right: 0;
+      padding-left: max(14px, var(--safe-left));
+      padding-right: max(14px, var(--safe-right));
       border-bottom: 1px solid var(--border);
       z-index: 250;
       box-shadow: 0 -6px 24px rgba(0,240,255,0.12);
@@ -1097,7 +1138,8 @@
       display: flex;
       position: fixed;
       bottom: 0; left: 0; right: 0;
-      height: 50px;
+      height: calc(50px + var(--safe-bottom));
+      padding-bottom: var(--safe-bottom);
       background: var(--bg2);
       border-top: 1px solid var(--border-bright);
       z-index: 300;
@@ -1118,7 +1160,7 @@
       padding: 0;
     }
     .mob-tab-icon { font-size: 16px; line-height: 1; }
-    .mob-tab-label { font-size: 8px; letter-spacing: 1.5px; text-transform: uppercase; }
+    .mob-tab-label { font-size: 9px; letter-spacing: 1.5px; text-transform: uppercase; }
     .mob-tab.active {
       color: var(--cyan);
       text-shadow: var(--glow);
@@ -1162,6 +1204,45 @@
   .station-item.playing .station-name {
     animation: glitch 6s ease-in-out infinite;
   }
+
+  /* Keyboard shortcut help */
+  .keys-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .keys-table td { padding: 6px 4px; border-bottom: 1px solid var(--border); color: var(--text); }
+  .keys-table td:first-child { width: 90px; white-space: nowrap; }
+  kbd {
+    display: inline-block;
+    min-width: 22px;
+    padding: 1px 6px;
+    border: 1px solid var(--cyan-dim);
+    color: var(--cyan);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    text-align: center;
+  }
+  .help-btn {
+    background: transparent;
+    border: 1px solid var(--cyan-dark);
+    color: var(--text-dim);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    padding: 1px 6px;
+    cursor: pointer;
+    letter-spacing: 1px;
+  }
+  .help-btn:hover { color: var(--cyan); border-color: var(--cyan); }
+
+  /* Respect the OS "reduce motion" setting: no flicker, glitch, blinking or spinning */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+    /* the equalizer's height comes from its animation: give it a static shape */
+    .eq-mini-bar { height: 8px; }
+    .eq-mini-bar:nth-child(2) { height: 14px; }
+    .eq-mini-bar:nth-child(3) { height: 5px; }
+    .eq-mini-bar:nth-child(4) { height: 11px; }
+  }
 </style>
 </head>
 <body>
@@ -1169,8 +1250,8 @@
 
   <!-- ══ HEADER ══ -->
   <header id="header">
-    <div class="logo">GRID<span>.</span>FM</div>
-    <div class="hex-decor" id="header-hex">0xA3F2 // RADIO BROWSER API // NODE: DE1</div>
+    <h1 class="logo">GRID<span>.</span>FM</h1>
+    <div class="hex-decor" id="header-hex" aria-hidden="true">0xA3F2 // RADIO BROWSER API // NODE: DE1</div>
     <div class="header-status">
       <div class="status-item">
         <div class="status-dot" id="api-status-dot"></div>
@@ -1178,30 +1259,30 @@
       </div>
       <div class="status-item">
         <div class="status-dot orange"></div>
-        <span id="station-count-header">0 STATIONS</span>
+        <span id="station-count-header" title="Stations in the Radio Browser database">— STATIONS</span>
       </div>
       <div class="header-time" id="clock">00:00:00</div>
     </div>
   </header>
 
   <!-- ══ SIDEBAR ══ -->
-  <aside id="sidebar">
+  <aside id="sidebar" aria-label="Browse">
     <div class="panel">
-      <div class="panel-title">Search / Filter</div>
+      <h2 class="panel-title">Search / Filter</h2>
       <div class="search-group">
         <div class="input-wrap">
-          <input type="text" id="search-input" placeholder="STATION NAME OR TAG..." autocomplete="off" />
+          <input type="search" id="search-input" placeholder="STATION NAME OR TAG..." autocomplete="off" aria-label="Station name or tag" />
         </div>
         <div style="display:flex;gap:6px">
           <div class="input-wrap" style="flex:1">
-            <select id="country-select">
+            <select id="country-select" aria-label="Country">
               <option value="">ALL COUNTRIES</option>
             </select>
           </div>
         </div>
         <div style="display:flex;gap:6px">
           <div class="input-wrap" style="flex:1">
-            <select id="codec-select">
+            <select id="codec-select" aria-label="Codec">
               <option value="">ALL CODECS</option>
               <option value="MP3">MP3</option>
               <option value="AAC">AAC</option>
@@ -1212,7 +1293,7 @@
             </select>
           </div>
           <div class="input-wrap" style="flex:1">
-            <select id="bitrate-select">
+            <select id="bitrate-select" aria-label="Minimum bitrate">
               <option value="">ANY BITRATE</option>
               <option value="32">32+ kbps</option>
               <option value="64">64+ kbps</option>
@@ -1227,30 +1308,30 @@
     </div>
 
     <div class="panel">
-      <div class="panel-title">Browse Modes</div>
+      <h2 class="panel-title">Browse Modes</h2>
       <div class="quick-links">
-        <div class="quick-link active" data-mode="topclick" id="ql-topclick">
-          <span class="ql-icon">◈</span> TOP STATIONS
-        </div>
-        <div class="quick-link" data-mode="topvote" id="ql-topvote">
-          <span class="ql-icon">◈</span> MOST VOTED
-        </div>
-        <div class="quick-link" data-mode="lastclick" id="ql-lastclick">
-          <span class="ql-icon">◈</span> RECENTLY PLAYED
-        </div>
-        <div class="quick-link" data-mode="changed" id="ql-changed">
-          <span class="ql-icon">◈</span> RECENTLY UPDATED
-        </div>
-        <div class="quick-link" data-mode="favorites" id="ql-favorites">
-          <span class="ql-icon">★</span> FAVORITES
+        <button type="button" class="quick-link active" data-mode="topclick" id="ql-topclick" aria-pressed="true">
+          <span class="ql-icon" aria-hidden="true">◈</span> TOP STATIONS
+        </button>
+        <button type="button" class="quick-link" data-mode="topvote" id="ql-topvote" aria-pressed="false">
+          <span class="ql-icon" aria-hidden="true">◈</span> MOST VOTED
+        </button>
+        <button type="button" class="quick-link" data-mode="lastclick" id="ql-lastclick" aria-pressed="false">
+          <span class="ql-icon" aria-hidden="true">◈</span> RECENTLY PLAYED
+        </button>
+        <button type="button" class="quick-link" data-mode="changed" id="ql-changed" aria-pressed="false">
+          <span class="ql-icon" aria-hidden="true">◈</span> RECENTLY UPDATED
+        </button>
+        <button type="button" class="quick-link" data-mode="favorites" id="ql-favorites" aria-pressed="false">
+          <span class="ql-icon" aria-hidden="true">★</span> FAVORITES
           <span class="ql-count" id="fav-count"></span>
-        </div>
+        </button>
       </div>
     </div>
 
     <div class="panel" style="flex:1;overflow:hidden;display:flex;flex-direction:column">
-      <div class="panel-title">Genre Tags</div>
-      <div class="tag-cloud" id="tag-cloud">
+      <h2 class="panel-title">Genre Tags</h2>
+      <div class="tag-cloud" id="tag-cloud" role="group" aria-label="Genre tags">
         <!-- populated by JS -->
       </div>
     </div>
@@ -1260,11 +1341,11 @@
   <main id="main">
     <div class="list-header">
       <span class="text-cyan" id="list-mode-label">TOP STATIONS</span>
-      <span class="hex-decor" id="list-hex">// RESULTS: LOADING</span>
+      <span class="hex-decor" id="list-hex" aria-hidden="true">// RESULTS: LOADING</span>
       <span id="list-count-label" class="text-dim"></span>
     </div>
-    <div class="error-bar" id="error-bar">⚠ API ERROR — SWITCHING TO BACKUP NODE...</div>
-    <div id="station-list">
+    <div class="error-bar" id="error-bar" role="alert">⚠ API ERROR — SWITCHING TO BACKUP NODE...</div>
+    <div id="station-list" aria-label="Stations">
       <div class="list-message">
         <div class="spinner"></div>
         <div>INITIALIZING CONNECTION...</div>
@@ -1274,10 +1355,10 @@
   </main>
 
   <!-- ══ NOW PLAYING ══ -->
-  <aside id="nowplaying">
-    <div class="np-header">SIGNAL MONITOR</div>
-    <canvas id="visualizer-canvas"></canvas>
-    <div class="np-station-art" id="np-art">
+  <aside id="nowplaying" aria-label="Now playing">
+    <h2 class="np-header">SIGNAL MONITOR</h2>
+    <canvas id="visualizer-canvas" aria-hidden="true"></canvas>
+    <div class="np-station-art" id="np-art" aria-hidden="true">
       <div class="corner-tl"></div><div class="corner-tr"></div>
       <div class="corner-bl"></div><div class="corner-br"></div>
       <div class="np-disc" id="np-disc">
@@ -1288,14 +1369,14 @@
       <div class="np-station-name" id="np-name">NO SIGNAL</div>
 
       <div class="np-controls">
-        <button class="ctrl-btn" id="btn-prev" title="Previous">⏮</button>
-        <button class="ctrl-btn play-btn" id="btn-play" title="Play/Stop">▶</button>
-        <button class="ctrl-btn" id="btn-next" title="Next">⏭</button>
+        <button class="ctrl-btn" id="btn-prev" title="Previous station (←)" aria-label="Previous station">⏮</button>
+        <button class="ctrl-btn play-btn" id="btn-play" title="Play/Stop (Space)" aria-label="Play">▶</button>
+        <button class="ctrl-btn" id="btn-next" title="Next station (→)" aria-label="Next station">⏭</button>
       </div>
 
       <div class="volume-wrap">
-        <span class="vol-icon" id="vol-icon" title="Mute/Unmute">🔊</span>
-        <input type="range" id="volume" min="0" max="100" value="80" />
+        <button type="button" class="vol-icon" id="vol-icon" title="Mute/Unmute (M)" aria-label="Mute" aria-pressed="false">🔊</button>
+        <input type="range" id="volume" min="0" max="100" value="80" aria-label="Volume" />
         <span style="font-size:10px;color:var(--text-dim);min-width:28px" id="vol-label">80%</span>
       </div>
 
@@ -1326,40 +1407,41 @@
 
       <button class="btn btn-full" id="btn-fav" style="margin-top:4px">[ ☆ ADD TO FAVORITES ]</button>
       <button class="btn btn-full" id="btn-vote" style="margin-top:4px">[ ▲ VOTE FOR STATION ]</button>
+      <button class="btn btn-full" id="btn-share" style="margin-top:4px;font-size:10px">[ COPY SHARE LINK ]</button>
       <button class="btn btn-full" id="btn-copy-url" style="margin-top:4px;font-size:10px">[ COPY STREAM URL ]</button>
     </div>
   </aside>
 
   <!-- ══ MOBILE MINI PLAYER ══ -->
-  <div id="mobile-mini-player">
+  <div id="mobile-mini-player" role="region" aria-label="Player">
     <div class="mmp-info">
       <div class="mmp-status" id="mmp-status">NO SIGNAL</div>
       <div class="mmp-name" id="mmp-name">SELECT A STATION TO PLAY</div>
     </div>
     <div class="mmp-controls">
-      <button class="mmp-btn" id="mmp-prev" title="Previous">⏮</button>
-      <button class="mmp-btn mmp-play" id="mmp-play" title="Play/Stop">▶</button>
-      <button class="mmp-btn" id="mmp-next" title="Next">⏭</button>
+      <button class="mmp-btn" id="mmp-prev" title="Previous station" aria-label="Previous station">⏮</button>
+      <button class="mmp-btn mmp-play" id="mmp-play" title="Play/Stop" aria-label="Play">▶</button>
+      <button class="mmp-btn" id="mmp-next" title="Next station" aria-label="Next station">⏭</button>
     </div>
     <div class="mmp-vol">
-      <button class="mmp-mute" id="mmp-mute" title="Mute/Unmute">🔊</button>
-      <input type="range" id="mmp-volume" min="0" max="100" value="80" />
+      <button class="mmp-mute" id="mmp-mute" title="Mute/Unmute" aria-label="Mute" aria-pressed="false">🔊</button>
+      <input type="range" id="mmp-volume" min="0" max="100" value="80" aria-label="Volume" />
     </div>
   </div>
 
   <!-- ══ MOBILE BOTTOM NAV ══ -->
-  <nav id="mobile-nav">
+  <nav id="mobile-nav" aria-label="Sections">
     <button class="mob-tab" data-tab="browse" id="mob-tab-browse">
-      <span class="mob-tab-icon">⊞</span>
+      <span class="mob-tab-icon" aria-hidden="true">⊞</span>
       <span class="mob-tab-label">BROWSE</span>
     </button>
     <button class="mob-tab active" data-tab="stations" id="mob-tab-stations">
-      <span class="mob-tab-icon">◈</span>
+      <span class="mob-tab-icon" aria-hidden="true">◈</span>
       <span class="mob-tab-label">STATIONS</span>
     </button>
     <button class="mob-tab" data-tab="nowplaying" id="mob-tab-nowplaying">
-      <div class="mob-tab-np-dot" id="mob-np-dot"></div>
-      <span class="mob-tab-icon">▶</span>
+      <span class="mob-tab-np-dot" id="mob-np-dot"></span>
+      <span class="mob-tab-icon" aria-hidden="true">▶</span>
       <span class="mob-tab-label">NOW PLAYING</span>
     </button>
   </nav>
@@ -1374,7 +1456,29 @@
     <span class="sep">|</span>
     <span>CODEC: <span class="val" id="footer-codec">—</span></span>
     <span id="status-msg">SYSTEM READY</span>
+    <button type="button" class="help-btn" id="btn-help" title="Keyboard shortcuts (?)">[?] KEYS</button>
   </footer>
+</div>
+
+<!-- Screen-reader announcements for key events (station changes, errors) -->
+<div class="sr-only" id="sr-status" role="status" aria-live="polite"></div>
+
+<!-- ══ KEYBOARD SHORTCUTS ══ -->
+<div id="modal-overlay">
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="help-title">
+    <button type="button" class="modal-close" id="help-close" aria-label="Close">✕</button>
+    <div class="modal-title" id="help-title">KEYBOARD SHORTCUTS</div>
+    <table class="keys-table">
+      <tr><td><kbd>Space</kbd></td><td>Play / stop</td></tr>
+      <tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>Previous / next station</td></tr>
+      <tr><td><kbd>↑</kbd> <kbd>↓</kbd></td><td>Volume up / down</td></tr>
+      <tr><td><kbd>M</kbd></td><td>Mute / unmute</td></tr>
+      <tr><td><kbd>F</kbd></td><td>Add / remove current station from favorites</td></tr>
+      <tr><td><kbd>/</kbd></td><td>Focus search</td></tr>
+      <tr><td><kbd>?</kbd></td><td>Show this help</td></tr>
+      <tr><td><kbd>Esc</kbd></td><td>Close this help / mobile panels</td></tr>
+    </table>
+  </div>
 </div>
 
 <script>
@@ -1391,6 +1495,11 @@ const API_SERVERS_FALLBACK = [
 
 const API_TIMEOUT_MS = 8000;             // per API request, per node
 const STREAM_CONNECT_TIMEOUT_MS = 10000; // per stream attempt before trying the next one
+
+// hls.js is loaded only when an HLS station is played in a browser without
+// native HLS support. Pinned version + Subresource Integrity hash.
+const HLS_JS_URL = 'https://cdn.jsdelivr.net/npm/hls.js@1.6.19/dist/hls.light.min.js';
+const HLS_JS_SRI = 'sha384-iLLNHt3V/kPmTJ59eKPOjc+6Qf/z6IObViLeySBT6dkvUuCbmRSU82tfSlI2meV0';
 
 const POPULAR_TAGS = [
   'pop','rock','jazz','classical','electronic','ambient',
@@ -1409,10 +1518,10 @@ const MODE_LABELS = {
 };
 
 const MODE_ENDPOINTS = {
-  topclick: '/json/stations/topclick/100',
-  topvote: '/json/stations/topvote/100',
-  lastclick: '/json/stations/lastclick/100',
-  changed: '/json/stations/lastchange/100',
+  topclick: '/json/stations/topclick/100?hidebroken=true',
+  topvote: '/json/stations/topvote/100?hidebroken=true',
+  lastclick: '/json/stations/lastclick/100?hidebroken=true',
+  changed: '/json/stations/lastchange/100?hidebroken=true',
 };
 
 // ── Persistent storage ──
@@ -1459,6 +1568,29 @@ function loadFavorites() {
   return map;
 }
 
+// Volume, mute and browse mode survive reloads.
+function loadSettings() {
+  const raw = loadJSON('settings', {});
+  const out = { volume: 0.8, muted: false, mode: 'topclick' };
+  if (raw && typeof raw === 'object') {
+    if (typeof raw.volume === 'number' && raw.volume >= 0 && raw.volume <= 1) out.volume = raw.volume;
+    if (typeof raw.muted === 'boolean') out.muted = raw.muted;
+    if (typeof raw.mode === 'string' && MODE_LABELS[raw.mode]) out.mode = raw.mode;
+  }
+  return out;
+}
+
+function saveSettings() {
+  saveJSON('settings', { volume: state.volume, muted: state.muted, mode: state.mode });
+}
+
+function loadLastStation() {
+  const s = loadJSON('lastStation', null);
+  return s && typeof s.stationuuid === 'string' ? s : null;
+}
+
+const settings = loadSettings();
+
 // ── State ──
 const state = {
   apiBase: null,
@@ -1468,16 +1600,16 @@ const state = {
   currentIndex: -1,        // index of currentStation in `stations`, or -1 if not in this list
   currentStation: null,    // stays set after Stop, so Play resumes the same station
   isPlaying: false,
-  volume: 0.8,
-  muted: false,
+  volume: settings.volume,
+  muted: settings.muted,
   votedUUIDs: loadVoted(),
   favorites: loadFavorites(),
   activeTag: null,
-  mode: 'topclick',
+  mode: settings.mode,
+  phase: 'idle',           // connecting | buffering | streaming | stopped | idle (shown in the mini player)
   audioCtx: null,
   analyser: null,
   sourceNode: null,
-  animFrame: null,
   // Stream connection
   playGen: 0,              // bumped on every start/stop; stale callbacks compare against it
   candidates: [],          // [{ url, viz }] attempts for the current station, in order
@@ -1539,6 +1671,11 @@ const els = {
   clock: $('clock'),
   headerHex: $('header-hex'),
   canvas: $('visualizer-canvas'),
+  btnShare: $('btn-share'),
+  btnHelp: $('btn-help'),
+  helpClose: $('help-close'),
+  modal: $('modal-overlay'),
+  srStatus: $('sr-status'),
   // Compact / mobile player
   miniPlayer: $('mobile-mini-player'),
   mmpName: $('mmp-name'),
@@ -1558,82 +1695,114 @@ setInterval(() => {
 }, 1000);
 
 // ── Visualizer ──
+// One draw loop. It shows live frequency bars when the stream feeds the
+// analyser, an idle wave otherwise, and stops entirely while the canvas is
+// hidden (narrow layouts) or the tab is in the background.
 const ctx = els.canvas.getContext('2d');
-let vizBars = 48;
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+const viz = { w: 0, h: 0, bars: 0, frame: 0, data: null, ranges: null, colors: null };
+
+function readThemeColors() {
+  const css = getComputedStyle(document.documentElement);
+  const hex = name => css.getPropertyValue(name).trim();
+  const rgb = h => {
+    const m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})/i.exec(h);
+    return m ? [parseInt(m[1], 16), parseInt(m[2], 16), parseInt(m[3], 16)] : [0, 240, 255];
+  };
+  return { bg: hex('--bg') || '#000a0e', idle: hex('--cyan-dark') || '#003844', bar: rgb(hex('--cyan')) };
+}
 
 function resizeCanvas() {
-  els.canvas.width = els.canvas.offsetWidth;
-  els.canvas.height = els.canvas.offsetHeight;
-  vizBars = Math.floor(els.canvas.width / 5);
+  const dpr = window.devicePixelRatio || 1;
+  viz.w = els.canvas.offsetWidth;
+  viz.h = els.canvas.offsetHeight;
+  els.canvas.width = Math.round(viz.w * dpr);
+  els.canvas.height = Math.round(viz.h * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); // draw in CSS pixels, render sharp
+  viz.bars = Math.min(64, Math.floor(viz.w / 5));
+  viz.ranges = null; // recomputed for the new bar count
+  requestViz();
 }
 
-new ResizeObserver(resizeCanvas).observe(els.canvas);
-resizeCanvas();
-
-function drawIdle() {
-  const w = els.canvas.width, h = els.canvas.height;
-  ctx.clearRect(0, 0, w, h);
-  ctx.fillStyle = '#000a0e';
-  ctx.fillRect(0, 0, w, h);
-  const t = Date.now() / 1000;
-  const bw = w / vizBars;
-  for (let i = 0; i < vizBars; i++) {
-    const bh = (Math.sin(t * 1.5 + i * 0.3) * 0.5 + 0.5) * 10 + 2;
-    const x = i * bw + 1;
-    ctx.fillStyle = '#003844';
-    ctx.fillRect(x, h - bh, bw - 2, bh);
+// Map bars to frequency bins on a log scale, so bass doesn't fill half the
+// display and the (mostly empty) top octave doesn't take the other half.
+function binRanges(binCount, sampleRate) {
+  const binHz = sampleRate / 2 / binCount;
+  const lo = Math.max(1, Math.floor(40 / binHz));
+  const hi = Math.min(binCount, Math.ceil(16000 / binHz));
+  const ranges = [];
+  for (let i = 0; i < viz.bars; i++) {
+    const a = Math.floor(lo * Math.pow(hi / lo, i / viz.bars));
+    const b = Math.floor(lo * Math.pow(hi / lo, (i + 1) / viz.bars));
+    ranges.push([a, Math.max(a + 1, b)]);
   }
+  return ranges;
 }
 
-function drawAnalyser() {
-  // Without CORS access the analyser only hears silence, so show the idle pattern.
-  if (!state.analyser || !state.usingViz) { drawIdle(); state.animFrame = requestAnimationFrame(drawAnalyser); return; }
-  const w = els.canvas.width, h = els.canvas.height;
-  const data = new Uint8Array(state.analyser.frequencyBinCount);
-  state.analyser.getByteFrequencyData(data);
-
-  ctx.clearRect(0, 0, w, h);
-  ctx.fillStyle = '#000a0e';
+function drawFrame() {
+  const { w, h, bars } = viz;
+  const c = viz.colors;
+  ctx.fillStyle = c.bg;
   ctx.fillRect(0, 0, w, h);
+  if (!bars) return;
+  const bw = w / bars;
+  const live = state.analyser && state.usingViz;
 
-  const bw = w / vizBars;
-  const step = Math.max(1, Math.floor(data.length / vizBars));
+  if (!live) {
+    const t = reducedMotion.matches ? 0 : Date.now() / 1000;
+    ctx.fillStyle = c.idle;
+    for (let i = 0; i < bars; i++) {
+      const bh = (Math.sin(t * 1.5 + i * 0.3) * 0.5 + 0.5) * 10 + 2;
+      ctx.fillRect(i * bw + 1, h - bh, bw - 2, bh);
+    }
+    return;
+  }
 
-  for (let i = 0; i < vizBars; i++) {
-    let sum = 0, n = 0;
-    for (let j = 0; j < step && i * step + j < data.length; j++, n++) sum += data[i * step + j];
-    const avg = n ? sum / n : 0;
-    const bh = (avg / 255) * h * 0.9;
+  const an = state.analyser;
+  if (!viz.data || viz.data.length !== an.frequencyBinCount) viz.data = new Uint8Array(an.frequencyBinCount);
+  if (!viz.ranges) viz.ranges = binRanges(an.frequencyBinCount, state.audioCtx.sampleRate);
+  an.getByteFrequencyData(viz.data);
+
+  const [r0, g0, b0] = c.bar;
+  for (let i = 0; i < bars; i++) {
+    const [a, b] = viz.ranges[i];
+    let peak = 0;
+    for (let j = a; j < b; j++) if (viz.data[j] > peak) peak = viz.data[j];
+    const intensity = peak / 255;
+    const bh = intensity * h * 0.9;
     const x = i * bw + 1;
-    const intensity = avg / 255;
-    // Color: dark cyan at low, bright cyan at mid, white at peak
-    const r = Math.floor(intensity * 80);
-    const g = Math.floor(200 + intensity * 55);
-    const b = Math.floor(230 + intensity * 25);
-    ctx.fillStyle = `rgba(${r},${g},${b},${0.5 + intensity * 0.5})`;
+    // Theme colour, blended toward white at the peaks
+    const mix = v => Math.round(v * 0.8 + (255 - v * 0.8) * intensity * 0.5);
+    const rgb = `${mix(r0)},${mix(g0)},${mix(b0)}`;
+    ctx.fillStyle = `rgba(${rgb},${0.5 + intensity * 0.5})`;
     ctx.fillRect(x, h - bh, bw - 2, bh);
-    // Glow top
-    ctx.fillStyle = `rgba(${r},${g},${b},0.8)`;
+    ctx.fillStyle = `rgba(${rgb},0.8)`;
     ctx.fillRect(x, h - bh - 2, bw - 2, 2);
   }
-  state.animFrame = requestAnimationFrame(drawAnalyser);
 }
 
-let idleFrame;
-function startIdleViz() {
-  cancelAnimationFrame(idleFrame);
-  cancelAnimationFrame(state.animFrame);
-  function loop() { drawIdle(); idleFrame = requestAnimationFrame(loop); }
-  loop();
+function vizShouldAnimate() {
+  if (document.hidden || !viz.w) return false;
+  // A static idle frame is enough under reduced motion.
+  return !reducedMotion.matches || (state.analyser && state.usingViz);
 }
 
-function startAnalyserViz() {
-  cancelAnimationFrame(idleFrame);
-  cancelAnimationFrame(state.animFrame);
-  state.animFrame = requestAnimationFrame(drawAnalyser);
+function vizLoop() {
+  viz.frame = 0;
+  drawFrame();
+  if (vizShouldAnimate()) viz.frame = requestAnimationFrame(vizLoop);
 }
 
-startIdleViz();
+// (Re)start the loop if it isn't running; draws at least one frame.
+function requestViz() {
+  if (!viz.frame) viz.frame = requestAnimationFrame(vizLoop);
+}
+
+viz.colors = readThemeColors();
+new ResizeObserver(resizeCanvas).observe(els.canvas);
+document.addEventListener('visibilitychange', requestViz);
+reducedMotion.addEventListener?.('change', requestViz);
+resizeCanvas();
 
 // ── Audio context setup (needs a user gesture) ──
 function setupAudioContext() {
@@ -1643,7 +1812,7 @@ function setupAudioContext() {
   try {
     state.audioCtx = new Ctx();
     const analyser = state.audioCtx.createAnalyser();
-    analyser.fftSize = 256;
+    analyser.fftSize = 1024;
     analyser.smoothingTimeConstant = 0.8;
     state.sourceNode = state.audioCtx.createMediaElementSource(audioViz);
     state.sourceNode.connect(analyser);
@@ -1744,34 +1913,51 @@ async function fetchServerList() {
   return shuffle([...API_SERVERS_FALLBACK]);
 }
 
+// Probe every node at once and use the first that answers.
 async function discoverServer() {
   setStatus('DISCOVERING NODES...');
-  state.serverList = await fetchServerList();
-  setStatus(`SCANNING ${state.serverList.length} NODES...`);
+  const servers = await fetchServerList();
+  setStatus(`SCANNING ${servers.length} NODES...`);
 
-  for (const server of state.serverList) {
-    try {
-      const res = await fetch(`${server}/json/stats`, { signal: AbortSignal.timeout(3000) });
-      if (res.ok) {
-        state.apiBase = server;
-        els.footerNode.textContent = hostOf(server);
-        els.apiStatusDot.className = 'status-dot';
-        els.apiStatusText.textContent = 'ONLINE';
-        els.headerHex.textContent = `0xA3F2 // RADIO BROWSER API // NODE: ${hostOf(server).split('.')[0].toUpperCase()}`;
-        setStatus('NODE ESTABLISHED: ' + hostOf(server));
-        return true;
-      }
-    } catch {}
+  const probe = async server => {
+    const res = await fetch(`${server}/json/stats`, { signal: AbortSignal.timeout(4000) });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return { server, stats: await res.json().catch(() => ({})) };
+  };
+
+  try {
+    const { server, stats } = await Promise.any(servers.map(probe));
+    // Fastest node first; the others stay as failover targets.
+    state.serverList = [server, ...servers.filter(x => x !== server)];
+    state.apiBase = server;
+    els.footerNode.textContent = hostOf(server);
+    els.apiStatusDot.className = 'status-dot';
+    els.apiStatusText.textContent = 'ONLINE';
+    els.headerHex.textContent = `0xA3F2 // RADIO BROWSER API // NODE: ${hostOf(server).split('.')[0].toUpperCase()}`;
+    if (Number(stats?.stations) > 0) els.stationCountHeader.textContent = `${fmtNum(stats.stations)} STATIONS`;
+    setStatus('NODE ESTABLISHED: ' + hostOf(server));
+    return true;
+  } catch {
+    state.serverList = servers;
+    els.apiStatusDot.className = 'status-dot red';
+    els.apiStatusText.textContent = 'OFFLINE';
+    setStatus('WARNING: ALL NODES UNREACHABLE');
+    return false;
   }
-  els.apiStatusDot.className = 'status-dot red';
-  els.apiStatusText.textContent = 'OFFLINE';
-  setStatus('WARNING: ALL NODES UNREACHABLE');
-  return false;
 }
 
 // ── Status bar / error bar ──
 function setStatus(msg) {
   els.statusMsg.textContent = msg;
+}
+
+// Announce a key event to screen readers (the visible status line changes too
+// often to be a live region itself).
+let announceTimer = null;
+function announce(msg) {
+  clearTimeout(announceTimer);
+  els.srStatus.textContent = '';
+  announceTimer = setTimeout(() => { els.srStatus.textContent = msg; }, 50);
 }
 
 let errorBarTimer = null;
@@ -1800,23 +1986,25 @@ async function loadCountries() {
 function buildTagCloud(tags) {
   els.tagCloud.innerHTML = '';
   tags.forEach(tag => {
-    const el = document.createElement('div');
-    el.className = 'tag' + (state.activeTag === tag ? ' active' : '');
+    const el = document.createElement('button');
+    el.type = 'button';
+    el.className = 'tag';
     el.textContent = tag.toUpperCase();
     el.dataset.tag = tag;
     el.addEventListener('click', () => {
-      if (state.activeTag === tag) {
-        state.activeTag = null;
-        el.classList.remove('active');
-        loadMode(state.mode);
-      } else {
-        state.activeTag = tag;
-        document.querySelectorAll('.tag').forEach(t => t.classList.remove('active'));
-        el.classList.add('active');
-        searchByTag(tag);
-      }
+      if (state.activeTag === tag) loadMode(state.mode); // toggle off
+      else searchByTag(tag);
     });
     els.tagCloud.appendChild(el);
+  });
+  markActiveTag();
+}
+
+function markActiveTag() {
+  document.querySelectorAll('.tag').forEach(t => {
+    const on = t.dataset.tag === state.activeTag;
+    t.classList.toggle('active', on);
+    t.setAttribute('aria-pressed', String(on));
   });
 }
 
@@ -1836,7 +2024,6 @@ function renderStations(stations, emptyMsg = ['NO STATIONS FOUND', 'TRY ADJUSTIN
   const count = stations.length;
   els.listHex.textContent = `// RESULTS: ${count}`;
   els.listCountLabel.textContent = `${count} RECORDS`;
-  els.stationCountHeader.textContent = `${count} STATIONS`;
 
   if (!count) {
     els.stationList.innerHTML = `<div class="list-message">
@@ -1859,23 +2046,24 @@ function renderStations(stations, emptyMsg = ['NO STATIONS FOUND', 'TRY ADJUSTIN
     const bitrate = s.bitrate ? `${s.bitrate}k` : '';
     const country = s.countrycode || s.country || '';
     const fav = state.favorites.has(s.stationuuid);
+    const voted = state.votedUUIDs.has(s.stationuuid);
 
     item.innerHTML = `
-      <div class="station-index">${(i + 1).toString().padStart(3, '0')}</div>
-      <div class="station-info">
-        <div class="station-name">${escHtml(s.name || 'UNKNOWN')}</div>
-        <div class="station-meta">
+      <div class="station-index" aria-hidden="true">${(i + 1).toString().padStart(3, '0')}</div>
+      <button type="button" class="station-info">
+        <span class="station-name">${escHtml(s.name || 'UNKNOWN')}</span>
+        <span class="station-meta">
           <span class="codec">${escHtml(codec)}</span>
           <span class="bitrate">${escHtml(bitrate)}</span>
           <span class="country">${escHtml(country)}</span>
           <span>${s.clickcount ? `▶ ${fmtNum(s.clickcount)}` : ''}</span>
-        </div>
-        <div class="station-tags-row">${escHtml(tags)}</div>
-      </div>
+        </span>
+        <span class="station-tags-row">${escHtml(tags)}</span>
+      </button>
       <div class="station-actions">
-        <button class="fav-btn ${fav ? 'faved' : ''}" title="${fav ? 'Remove from favorites' : 'Add to favorites'}">${fav ? '★' : '☆'}</button>
-        <button class="vote-btn ${state.votedUUIDs.has(s.stationuuid) ? 'voted' : ''}" title="Vote">▲</button>
-        <div class="vote-count">${fmtNum(s.votes || 0)}</div>
+        <button type="button" class="fav-btn ${fav ? 'faved' : ''}" title="${fav ? 'Remove from favorites' : 'Add to favorites'}" aria-label="Favorite ${escHtml(s.name || '')}" aria-pressed="${fav}">${fav ? '★' : '☆'}</button>
+        <button type="button" class="vote-btn ${voted ? 'voted' : ''}" title="Vote" aria-label="Vote for ${escHtml(s.name || '')}${voted ? ' (voted)' : ''}">▲</button>
+        <div class="vote-count" title="Votes">${fmtNum(s.votes || 0)}</div>
       </div>`;
 
     frag.appendChild(item);
@@ -1910,6 +2098,9 @@ function refreshListHighlight() {
     const live = isCurrent && state.isPlaying;
     el.classList.toggle('current', isCurrent && !live);
     el.classList.toggle('playing', live);
+    const btn = el.querySelector('.station-info');
+    if (isCurrent) btn.setAttribute('aria-current', 'true');
+    else btn.removeAttribute('aria-current');
     const idx = el.querySelector('.station-index');
     const view = live ? 'eq' : 'num';
     if (idx.dataset.view !== view) {
@@ -1930,13 +2121,11 @@ function beginListRequest(view) {
   return listRequest;
 }
 
-function clearActiveTags() {
-  document.querySelectorAll('.tag').forEach(t => t.classList.remove('active'));
-}
-
 function setActiveQuickLink(mode) {
   document.querySelectorAll('.quick-link').forEach(ql => {
-    ql.classList.toggle('active', ql.dataset.mode === mode);
+    const on = ql.dataset.mode === mode;
+    ql.classList.toggle('active', on);
+    ql.setAttribute('aria-pressed', String(on));
   });
 }
 
@@ -1945,15 +2134,18 @@ function showStationsTabOnMobile() {
 }
 
 async function loadMode(mode) {
+  if (!MODE_LABELS[mode]) mode = 'topclick';
   state.mode = mode;
   state.activeTag = null;
-  clearActiveTags();
+  saveSettings();
+  markActiveTag();
   setActiveQuickLink(mode);
-  els.listModeLabel.textContent = MODE_LABELS[mode] || mode.toUpperCase();
+  els.listModeLabel.textContent = MODE_LABELS[mode];
 
-  if (mode === 'favorites') { showFavorites(); return; }
+  if (mode === 'favorites') { showFavorites(); writeHash(); return; }
 
   const req = beginListRequest('mode');
+  writeHash();
   showLoading();
   setStatus(`LOADING ${MODE_LABELS[mode]}...`);
 
@@ -1971,8 +2163,11 @@ async function loadMode(mode) {
 
 async function searchByTag(tag) {
   const req = beginListRequest('tag');
-  showLoading();
+  state.activeTag = tag;
+  markActiveTag();
   setActiveQuickLink(null);
+  writeHash();
+  showLoading();
   els.listModeLabel.textContent = `TAG: ${tag.toUpperCase()}`;
   setStatus(`SEARCHING TAG: ${tag}...`);
   try {
@@ -1987,35 +2182,48 @@ async function searchByTag(tag) {
   }
 }
 
+// The search box matches station names *or* tags: the API can't OR two fields,
+// so both searches run in parallel and the results are merged.
 async function doSearch() {
-  const name = els.searchInput.value.trim();
+  const text = els.searchInput.value.trim();
   const country = els.countrySelect.value;
   const codec = els.codecSelect.value;
   const minBitrate = els.bitrateSelect.value;
 
   const req = beginListRequest('search');
-  showLoading();
   state.activeTag = null;
-  clearActiveTags();
+  markActiveTag();
   setActiveQuickLink(null);
+  writeHash();
+  showLoading();
   els.listModeLabel.textContent = 'SEARCH RESULTS';
   setStatus('EXECUTING SEARCH...');
 
-  const params = new URLSearchParams({
-    order: 'clickcount',
-    reverse: 'true',
-    limit: '100',
-    hidebroken: 'true',
-  });
-  if (name) params.set('name', name);
-  if (country) params.set('country', country);
-  if (codec) params.set('codec', codec);
-  if (minBitrate) params.set('bitrateMin', minBitrate);
+  const base = { order: 'clickcount', reverse: 'true', limit: '100', hidebroken: 'true' };
+  if (country) base.country = country;
+  if (codec) base.codec = codec;
+  if (minBitrate) base.bitrateMin = minBitrate;
+  const queries = text
+    ? [{ ...base, name: text }, { ...base, tag: text.toLowerCase() }]
+    : [base];
 
   try {
-    const data = await apiFetch(`/json/stations/search?${params}`, { signal: req.signal });
+    let lastErr = null;
+    const results = await Promise.all(queries.map(q =>
+      apiFetch(`/json/stations/search?${new URLSearchParams(q)}`, { signal: req.signal })
+        .catch(e => { if (req.signal.aborted) throw e; lastErr = e; return null; })));
     if (req !== listRequest) return;
-    renderStations(Array.isArray(data) ? data : []);
+    if (results.every(r => r === null)) throw lastErr || new Error('NO RESPONSE');
+
+    const byId = new Map();
+    for (const list of results) {
+      if (!Array.isArray(list)) continue;
+      for (const st of list) if (st?.stationuuid && !byId.has(st.stationuuid)) byId.set(st.stationuuid, st);
+    }
+    const merged = [...byId.values()]
+      .sort((a, b) => (Number(b.clickcount) || 0) - (Number(a.clickcount) || 0))
+      .slice(0, 100);
+    renderStations(merged);
     setStatus(`SEARCH COMPLETE: ${state.stations.length} RESULTS`);
     showStationsTabOnMobile();
   } catch (e) {
@@ -2023,6 +2231,58 @@ async function doSearch() {
     showError('SEARCH ERROR: ' + e.message);
   }
 }
+
+// ── Deep links ──
+// The URL hash names the station and/or tag, e.g. #tag=jazz&station=<uuid>,
+// so a link can be shared or bookmarked.
+function writeHash() {
+  const p = new URLSearchParams();
+  if (state.listView === 'tag' && state.activeTag) p.set('tag', state.activeTag);
+  if (state.currentStation?.stationuuid) p.set('station', state.currentStation.stationuuid);
+  const hash = p.toString();
+  const url = location.pathname + location.search + (hash ? '#' + hash : '');
+  if (url !== location.pathname + location.search + location.hash) {
+    try { history.replaceState(null, '', url); } catch {}
+  }
+}
+
+function readHash() {
+  const p = new URLSearchParams(location.hash.slice(1));
+  return { tag: p.get('tag') || null, station: p.get('station') || null };
+}
+
+function shareLink(station) {
+  return `${location.origin}${location.pathname}${location.search}#station=${encodeURIComponent(station.stationuuid)}`;
+}
+
+async function fetchStation(uuid) {
+  try {
+    const data = await apiFetch(`/json/stations/byuuid?uuids=${encodeURIComponent(uuid)}`);
+    return Array.isArray(data) && data[0]?.stationuuid ? data[0] : null;
+  } catch {
+    return null;
+  }
+}
+
+// Select the station from a link. It isn't started automatically: browsers
+// block audio until the user interacts with the page.
+async function openStationLink(uuid) {
+  if (!uuid || uuid === state.currentStation?.stationuuid) return;
+  const s = state.favorites.get(uuid) || await fetchStation(uuid);
+  if (s) {
+    selectStation(s);
+    setStatus(`PRESS PLAY TO TUNE IN: ${s.name || ''}`);
+  } else {
+    flashError('⚠ THE LINKED STATION COULD NOT BE FOUND', 5000);
+  }
+}
+
+// Applies a hash typed or pasted into the address bar while the app is open.
+window.addEventListener('hashchange', () => {
+  const { tag, station } = readHash();
+  if (tag && tag !== state.activeTag) searchByTag(tag);
+  if (station) openStationLink(station);
+});
 
 // ── Favorites ──
 const FAV_EMPTY_MSG = ['NO FAVORITES YET', 'PRESS ☆ ON ANY STATION TO SAVE IT HERE'];
@@ -2097,6 +2357,7 @@ function toggleFavorite(s) {
     rowsFor(uuid).forEach(row => {
       const btn = row.querySelector('.fav-btn');
       btn.classList.toggle('faved', nowFav);
+      btn.setAttribute('aria-pressed', String(nowFav));
       btn.textContent = nowFav ? '★' : '☆';
       btn.title = nowFav ? 'Remove from favorites' : 'Add to favorites';
     });
@@ -2112,9 +2373,17 @@ function updateFavButton() {
 }
 
 // ── Playback ──
+const nativeHls = audioPlain.canPlayType('application/vnd.apple.mpegurl') !== '';
+
+function isHlsUrl(url, station) {
+  return Number(station.hls) === 1 || /\.m3u8(?:[?#]|$)/i.test(url);
+}
+
 // Stream attempts for a station, in order. Each URL is tried with CORS first
 // (visualizer works) and then without. On an HTTPS page an http:// stream would be
-// blocked as mixed content, so it is tried as https:// instead.
+// blocked as mixed content, so it is tried as https:// instead. HLS streams use
+// hls.js where the browser can't play them natively; hls.js feeds the element
+// through Media Source, so the visualizer works for those too.
 function streamCandidates(s) {
   const pageIsHttps = location.protocol === 'https:';
   const urls = [];
@@ -2129,7 +2398,33 @@ function streamCandidates(s) {
       urls.push(u);
     }
   }
-  return [...new Set(urls)].flatMap(url => [{ url, viz: true }, { url, viz: false }]);
+  return [...new Set(urls)].flatMap(url =>
+    isHlsUrl(url, s) && !nativeHls
+      ? [{ url, viz: true, hls: true }]
+      : [{ url, viz: true }, { url, viz: false }]);
+}
+
+let hlsPromise = null;
+function loadHlsJs() {
+  if (window.Hls) return Promise.resolve(window.Hls);
+  if (!hlsPromise) {
+    hlsPromise = new Promise((resolve, reject) => {
+      const sc = document.createElement('script');
+      sc.src = HLS_JS_URL;
+      sc.integrity = HLS_JS_SRI;
+      sc.crossOrigin = 'anonymous';
+      sc.async = true;
+      sc.onload = () => (window.Hls ? resolve(window.Hls) : reject(new Error('hls.js missing')));
+      sc.onerror = () => { hlsPromise = null; sc.remove(); reject(new Error('hls.js failed to load')); };
+      document.head.appendChild(sc);
+    });
+  }
+  return hlsPromise;
+}
+
+let hlsPlayer = null;
+function destroyHls() {
+  if (hlsPlayer) { try { hlsPlayer.destroy(); } catch {} hlsPlayer = null; }
 }
 
 function silence(el) {
@@ -2144,9 +2439,26 @@ function applyVolume() {
   audioPlain.volume = v;
 }
 
+function setPhase(phase) {
+  state.phase = phase;
+  updateMiniPlayer();
+}
+
 function playStation(index) {
   const s = state.stations[index];
   if (s) startStation(s);
+}
+
+// Make a station current without playing it (restored or linked stations).
+function selectStation(s) {
+  state.currentStation = s;
+  state.currentIndex = state.stations.findIndex(x => x.stationuuid === s.stationuuid);
+  state.phase = 'stopped';
+  updateNowPlaying(s);
+  updatePlayBtn();
+  refreshListHighlight();
+  updateMediaSession(true);
+  writeHash();
 }
 
 function startStation(s) {
@@ -2157,6 +2469,8 @@ function startStation(s) {
   state.usingViz = false;
   state.candidates = streamCandidates(s);
   state.candIndex = 0;
+  saveJSON('lastStation', snapshotStation(s));
+  writeHash();
 
   // Setup audio context on first play (requires user gesture)
   setupAudioContext();
@@ -2170,7 +2484,7 @@ function startStation(s) {
   // Register click with API
   apiFetch(`/json/url/${encodeURIComponent(s.stationuuid)}`).catch(() => {});
 
-  startAnalyserViz();
+  requestViz();
   tryCandidate(gen);
 }
 
@@ -2180,6 +2494,7 @@ function tryCandidate(gen) {
   if (gen !== state.playGen) return;
   detachAttempt?.();
   detachAttempt = null;
+  destroyHls();
 
   const s = state.currentStation;
   const c = state.candidates[state.candIndex];
@@ -2190,7 +2505,6 @@ function tryCandidate(gen) {
   audio = el;
   state.usingViz = false;
   applyVolume();
-  el.src = c.url;
 
   let failed = false;
   const fail = () => {
@@ -2202,10 +2516,14 @@ function tryCandidate(gen) {
   let started = false;
   const onPlaying = () => {
     if (gen !== state.playGen) return;
+    const first = !started;
     started = true;
     clearTimeout(timer);
     state.usingViz = c.viz && !!state.analyser;
+    setPhase('streaming');
+    requestViz();
     setStatus(`STREAMING: ${s.name || ''}${c.viz ? '' : ' (NO VISUALIZER: STREAM DISALLOWS CORS)'}`);
+    if (first) announce(`Now playing ${s.name || 'station'}`);
   };
   const timer = setTimeout(() => { if (!started) fail(); }, STREAM_CONNECT_TIMEOUT_MS);
   el.addEventListener('playing', onPlaying);
@@ -2219,9 +2537,10 @@ function tryCandidate(gen) {
   };
 
   const total = state.candidates.length;
+  setPhase('connecting');
   setStatus(`CONNECTING${total > 1 ? ` [${state.candIndex + 1}/${total}]` : ''}: ${s.name || ''}`);
 
-  el.play().catch(err => {
+  const startPlay = () => el.play().catch(err => {
     if (gen !== state.playGen) return;
     if (err?.name === 'NotAllowedError') {
       // Autoplay policy: keep the station selected and wait for the user to press Play.
@@ -2231,11 +2550,32 @@ function tryCandidate(gen) {
     if (err?.name === 'AbortError') return; // interrupted by a newer src; events decide
     fail();
   });
+
+  if (!c.hls) {
+    el.src = c.url;
+    startPlay();
+    return;
+  }
+
+  loadHlsJs().then(Hls => {
+    if (gen !== state.playGen || failed) return;
+    if (!Hls.isSupported()) { fail(); return; }
+    const hls = new Hls({ enableWorker: true });
+    hlsPlayer = hls;
+    hls.on(Hls.Events.ERROR, (_evt, data) => { if (data?.fatal && hlsPlayer === hls) fail(); });
+    hls.loadSource(c.url);
+    hls.attachMedia(el);
+    startPlay();
+  }, fail);
 }
 
 // Waiting/buffering status for whichever element is active.
 for (const el of [audioViz, audioPlain]) {
-  el.addEventListener('waiting', () => { if (el === audio && state.isPlaying) setStatus('BUFFERING...'); });
+  el.addEventListener('waiting', () => {
+    if (el !== audio || !state.isPlaying) return;
+    if (state.phase === 'streaming') setPhase('buffering');
+    setStatus('BUFFERING...');
+  });
 }
 
 function showStreamError(station) {
@@ -2247,6 +2587,7 @@ function showStreamError(station) {
 // `keepSource` only pauses the element (used for OS media controls, so the
 // lock-screen/notification controls stay available).
 function stopPlayback(msg = 'PLAYBACK STOPPED', { keepSource = false } = {}) {
+  const wasPlaying = state.isPlaying;
   state.playGen++;
   detachAttempt?.();
   detachAttempt = null;
@@ -2254,16 +2595,19 @@ function stopPlayback(msg = 'PLAYBACK STOPPED', { keepSource = false } = {}) {
     audioViz.pause();
     audioPlain.pause();
   } else {
+    destroyHls();
     silence(audioViz);
     silence(audioPlain);
   }
   state.isPlaying = false;
   state.usingViz = false;
+  state.phase = 'stopped';
   updatePlayBtn();
   refreshListHighlight();
   updateMediaSession();
-  startIdleViz();
+  requestViz();
   setStatus(msg);
+  if (wasPlaying && msg === 'PLAYBACK STOPPED') announce('Stopped');
 }
 
 function togglePlay() {
@@ -2337,6 +2681,7 @@ function updateNowPlaying(s) {
 
 function updatePlayBtn() {
   els.btnPlay.textContent = state.isPlaying ? '■' : '▶';
+  els.btnPlay.setAttribute('aria-label', state.isPlaying ? 'Stop' : 'Play');
   els.npDisc.classList.toggle('spinning', state.isPlaying);
   updateMiniPlayer();
 }
@@ -2405,7 +2750,9 @@ function bumpVotes(uuid) {
 
   rowsFor(uuid).forEach(row => {
     const s = state.stations[Number(row.dataset.index)];
-    row.querySelector('.vote-btn').classList.add('voted');
+    const vb = row.querySelector('.vote-btn');
+    vb.classList.add('voted');
+    vb.setAttribute('aria-label', `Vote for ${s?.name || ''} (voted)`);
     row.querySelector('.vote-count').textContent = fmtNum(s?.votes || 0);
   });
   if (state.currentStation?.stationuuid === uuid) {
@@ -2424,20 +2771,29 @@ function syncVolumeUI() {
   els.volume.value = pct;
   els.mmpVolume.value = pct;
   els.volLabel.textContent = pct + '%';
-  els.volIcon.textContent = volumeIcon();
-  els.mmpMute.textContent = volumeIcon();
+  for (const b of [els.volIcon, els.mmpMute]) {
+    b.textContent = volumeIcon();
+    b.setAttribute('aria-pressed', String(state.muted));
+  }
+}
+
+function setVolume(v) {
+  state.volume = Math.min(1, Math.max(0, Math.round(v * 100) / 100));
+  applyVolume();
+  syncVolumeUI();
+  saveSettings();
 }
 
 function onVolumeInput(e) {
-  state.volume = parseInt(e.target.value, 10) / 100;
-  applyVolume();
-  syncVolumeUI();
+  setVolume(parseInt(e.target.value, 10) / 100);
 }
 
 function toggleMute() {
   state.muted = !state.muted;
   applyVolume();
   syncVolumeUI();
+  saveSettings();
+  setStatus(state.muted ? 'MUTED' : 'UNMUTED');
 }
 
 // ── Controls ──
@@ -2466,11 +2822,81 @@ els.btnCopyUrl.addEventListener('click', () => {
     .catch(() => setStatus('COULD NOT COPY STREAM URL'));
 });
 
+els.btnShare.addEventListener('click', () => {
+  if (!state.currentStation) return;
+  navigator.clipboard.writeText(shareLink(state.currentStation))
+    .then(() => setStatus('SHARE LINK COPIED TO CLIPBOARD'))
+    .catch(() => setStatus('COULD NOT COPY SHARE LINK'));
+});
+
 els.searchBtn.addEventListener('click', doSearch);
 els.searchInput.addEventListener('keydown', e => { if (e.key === 'Enter') doSearch(); });
 
 document.querySelectorAll('.quick-link').forEach(ql => {
   ql.addEventListener('click', () => loadMode(ql.dataset.mode));
+});
+
+// ── Keyboard shortcuts ──
+let helpReturnFocus = null;
+
+function openHelp() {
+  helpReturnFocus = document.activeElement;
+  els.modal.classList.add('show');
+  els.helpClose.focus();
+}
+
+function closeHelp() {
+  els.modal.classList.remove('show');
+  helpReturnFocus?.focus?.();
+  helpReturnFocus = null;
+}
+
+els.btnHelp.addEventListener('click', openHelp);
+els.helpClose.addEventListener('click', closeHelp);
+els.modal.addEventListener('click', e => { if (e.target === els.modal) closeHelp(); });
+
+document.addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const helpOpen = els.modal.classList.contains('show');
+
+  if (e.key === 'Escape') {
+    if (helpOpen) { closeHelp(); e.preventDefault(); }
+    else if (window.innerWidth <= 600) setMobileTab('stations');
+    return;
+  }
+  if (helpOpen) {
+    if (e.key === 'Tab') { e.preventDefault(); els.helpClose.focus(); } // keep focus in the dialog
+    return;
+  }
+
+  // Leave keys alone while typing, and let focused controls handle their own
+  // keys (Space/Enter on buttons, arrows on sliders and selects).
+  const t = e.target;
+  const tag = t?.tagName;
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || t?.isContentEditable) return;
+  const onButton = tag === 'BUTTON' || tag === 'A';
+
+  switch (e.key) {
+    case ' ':
+      if (onButton) return;
+      togglePlay();
+      break;
+    case 'ArrowLeft': stepStation(-1); break;
+    case 'ArrowRight': stepStation(1); break;
+    case 'ArrowUp': setVolume(state.volume + 0.05); setStatus(`VOLUME ${Math.round(state.volume * 100)}%`); break;
+    case 'ArrowDown': setVolume(state.volume - 0.05); setStatus(`VOLUME ${Math.round(state.volume * 100)}%`); break;
+    case 'm': case 'M': toggleMute(); break;
+    case 'f': case 'F':
+      if (state.currentStation) toggleFavorite(state.currentStation);
+      break;
+    case '/':
+      if (window.innerWidth <= 600) setMobileTab('browse');
+      els.searchInput.focus();
+      break;
+    case '?': openHelp(); break;
+    default: return;
+  }
+  e.preventDefault();
 });
 
 // ── Helpers ──
@@ -2501,8 +2927,12 @@ function fmtNum(n) {
 
 // ── Mobile Tab Navigation ──
 function setMobileTab(tab) {
-  document.querySelectorAll('.mob-tab').forEach(t =>
-    t.classList.toggle('active', t.dataset.tab === tab));
+  document.querySelectorAll('.mob-tab').forEach(t => {
+    const on = t.dataset.tab === tab;
+    t.classList.toggle('active', on);
+    if (on) t.setAttribute('aria-current', 'true');
+    else t.removeAttribute('aria-current');
+  });
   $('sidebar').classList.toggle('mob-active', tab === 'browse');
   $('nowplaying').classList.toggle('mob-active', tab === 'nowplaying');
 }
@@ -2519,8 +2949,14 @@ function updateMiniPlayer() {
   if (s) {
     els.miniPlayer.classList.add('visible');
     els.mmpName.textContent = s.name || 'UNKNOWN STATION';
-    els.mmpStatus.textContent = state.isPlaying ? '▶  STREAMING' : '■  STOPPED';
+    const labels = {
+      connecting: '◌  CONNECTING...',
+      buffering: '◌  BUFFERING...',
+      streaming: '▶  STREAMING',
+    };
+    els.mmpStatus.textContent = (state.isPlaying && labels[state.phase]) || '■  STOPPED';
     els.mmpPlay.textContent = state.isPlaying ? '■' : '▶';
+    els.mmpPlay.setAttribute('aria-label', state.isPlaying ? 'Stop' : 'Play');
     els.mobNpDot.classList.toggle('visible', state.isPlaying);
   } else {
     els.miniPlayer.classList.remove('visible');
@@ -2536,6 +2972,12 @@ async function init() {
   syncVolumeUI();
   applyVolume();
   initMediaSession();
+  document.getElementById('mob-tab-stations').setAttribute('aria-current', 'true');
+
+  // A link (#station=… / #tag=…) wins over what was restored from last time.
+  const link = readHash();
+  const last = loadLastStation();
+  if (last && !link.station) selectStation(last);
 
   const ok = await discoverServer();
   if (!ok) {
@@ -2545,7 +2987,8 @@ async function init() {
 
   await Promise.all([
     loadCountries(),
-    loadMode('topclick'),
+    link.tag ? searchByTag(link.tag) : loadMode(state.mode),
+    openStationLink(link.station),
   ]);
 }
 
