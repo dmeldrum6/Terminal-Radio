@@ -369,6 +369,12 @@
 
   .station-item:hover { background: rgba(0,240,255,0.04); }
 
+  /* Selected station that is currently stopped */
+  .station-item.current {
+    background: rgba(0,240,255,0.03);
+    border-left: 2px solid var(--cyan-dim);
+  }
+
   .station-item.playing {
     background: rgba(0,240,255,0.07);
     border-left: 2px solid var(--cyan);
@@ -448,7 +454,27 @@
     align-items: center;
     justify-content: center;
     padding: 0 10px;
-    gap: 6px;
+    gap: 3px;
+  }
+
+  .fav-btn {
+    background: transparent;
+    border: none;
+    color: var(--text-dim);
+    cursor: pointer;
+    font-size: 13px;
+    line-height: 1;
+    transition: color 0.2s, text-shadow 0.2s;
+    padding: 2px 4px;
+    font-family: var(--font-mono);
+  }
+
+  .fav-btn:hover, .fav-btn.faved { color: var(--cyan); text-shadow: 0 0 8px var(--cyan); }
+
+  .ql-count {
+    margin-left: auto;
+    font-size: 9px;
+    color: var(--cyan-dim);
   }
 
   .vote-btn {
@@ -910,16 +936,85 @@
   #mobile-nav { display: none; }
   #mobile-mini-player { display: none; }
 
-  /* Responsive — collapse nowplaying panel on small screens */
+  /* Responsive — collapse nowplaying panel on small screens and show the
+     compact player bar instead, so playback controls are always reachable */
   @media (max-width: 900px) {
     #app {
       grid-template-columns: 260px 1fr;
+      grid-template-rows: auto 1fr auto auto;
       grid-template-areas:
         "header header"
         "sidebar main"
+        "mini mini"
         "footer footer";
     }
     #nowplaying { display: none; }
+
+    /* ── Compact player bar (tablet: in the grid; phone: fixed, see below) ── */
+    #mobile-mini-player {
+      grid-area: mini;
+      display: none;
+      height: 58px;
+      background: var(--bg2);
+      border-top: 1px solid var(--cyan-dark);
+      align-items: center;
+      padding: 0 14px;
+      gap: 12px;
+    }
+    #mobile-mini-player.visible { display: flex; }
+
+    .mmp-info { flex: 1; min-width: 0; }
+    .mmp-status {
+      font-size: 9px;
+      letter-spacing: 2px;
+      color: var(--cyan-dim);
+      text-transform: uppercase;
+    }
+    .mmp-name {
+      font-size: 13px;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 2px;
+    }
+    .mmp-controls { display: flex; align-items: center; gap: 6px; }
+    .mmp-btn {
+      background: transparent;
+      border: 1px solid var(--cyan-dark);
+      color: var(--cyan-dim);
+      font-size: 14px;
+      width: 34px; height: 34px;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .mmp-btn:hover, .mmp-btn:active {
+      border-color: var(--cyan);
+      color: var(--cyan);
+      background: rgba(0,240,255,0.1);
+    }
+    .mmp-play {
+      border-color: var(--cyan);
+      color: var(--cyan);
+      width: 40px; height: 40px;
+      font-size: 16px;
+      box-shadow: 0 0 8px var(--cyan-dark);
+    }
+    .mmp-vol {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 160px;
+    }
+    .mmp-mute {
+      background: transparent;
+      border: none;
+      color: var(--text-dim);
+      font-size: 14px;
+      cursor: pointer;
+      min-width: 20px;
+    }
   }
 
   @media (max-width: 600px) {
@@ -937,6 +1032,7 @@
 
     #app {
       grid-template-columns: 1fr;
+      grid-template-rows: auto 1fr auto;
       grid-template-areas:
         "header"
         "main"
@@ -985,62 +1081,16 @@
     }
     #footer .sep { display: none; }
 
-    /* ── Mobile mini player ── */
+    /* ── Mobile mini player (base styles live in the 900px block) ── */
     #mobile-mini-player {
-      display: none;
       position: fixed;
       bottom: 50px;
       left: 0; right: 0;
-      height: 58px;
-      background: var(--bg2);
-      border-top: 1px solid var(--cyan-dark);
       border-bottom: 1px solid var(--border);
       z-index: 250;
-      align-items: center;
-      padding: 0 14px;
-      gap: 12px;
       box-shadow: 0 -6px 24px rgba(0,240,255,0.12);
     }
-    #mobile-mini-player.visible { display: flex; }
-
-    .mmp-info { flex: 1; min-width: 0; }
-    .mmp-status {
-      font-size: 9px;
-      letter-spacing: 2px;
-      color: var(--cyan-dim);
-      text-transform: uppercase;
-    }
-    .mmp-name {
-      font-size: 13px;
-      color: var(--text);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      margin-top: 2px;
-    }
-    .mmp-controls { display: flex; align-items: center; gap: 6px; }
-    .mmp-btn {
-      background: transparent;
-      border: 1px solid var(--cyan-dark);
-      color: var(--cyan-dim);
-      font-size: 14px;
-      width: 34px; height: 34px;
-      display: flex; align-items: center; justify-content: center;
-      cursor: pointer;
-      transition: all 0.15s;
-    }
-    .mmp-btn:hover, .mmp-btn:active {
-      border-color: var(--cyan);
-      color: var(--cyan);
-      background: rgba(0,240,255,0.1);
-    }
-    .mmp-play {
-      border-color: var(--cyan);
-      color: var(--cyan);
-      width: 40px; height: 40px;
-      font-size: 16px;
-      box-shadow: 0 0 8px var(--cyan-dark);
-    }
+    .mmp-vol { display: none; }
 
     /* ── Mobile bottom nav ── */
     #mobile-nav {
@@ -1191,6 +1241,10 @@
         <div class="quick-link" data-mode="changed" id="ql-changed">
           <span class="ql-icon">◈</span> RECENTLY UPDATED
         </div>
+        <div class="quick-link" data-mode="favorites" id="ql-favorites">
+          <span class="ql-icon">★</span> FAVORITES
+          <span class="ql-count" id="fav-count"></span>
+        </div>
       </div>
     </div>
 
@@ -1270,6 +1324,7 @@
         <div class="np-tags" id="np-tags"></div>
       </div>
 
+      <button class="btn btn-full" id="btn-fav" style="margin-top:4px">[ ☆ ADD TO FAVORITES ]</button>
       <button class="btn btn-full" id="btn-vote" style="margin-top:4px">[ ▲ VOTE FOR STATION ]</button>
       <button class="btn btn-full" id="btn-copy-url" style="margin-top:4px;font-size:10px">[ COPY STREAM URL ]</button>
     </div>
@@ -1285,6 +1340,10 @@
       <button class="mmp-btn" id="mmp-prev" title="Previous">⏮</button>
       <button class="mmp-btn mmp-play" id="mmp-play" title="Play/Stop">▶</button>
       <button class="mmp-btn" id="mmp-next" title="Next">⏭</button>
+    </div>
+    <div class="mmp-vol">
+      <button class="mmp-mute" id="mmp-mute" title="Mute/Unmute">🔊</button>
+      <input type="range" id="mmp-volume" min="0" max="100" value="80" />
     </div>
   </div>
 
@@ -1330,6 +1389,9 @@ const API_SERVERS_FALLBACK = [
   'https://fi1.api.radio-browser.info',
 ];
 
+const API_TIMEOUT_MS = 8000;             // per API request, per node
+const STREAM_CONNECT_TIMEOUT_MS = 10000; // per stream attempt before trying the next one
+
 const POPULAR_TAGS = [
   'pop','rock','jazz','classical','electronic','ambient',
   'hiphop','rnb','country','metal','indie','lounge',
@@ -1338,27 +1400,101 @@ const POPULAR_TAGS = [
   'oldies','alternative','punk','soul','latin'
 ];
 
+const MODE_LABELS = {
+  topclick: 'TOP STATIONS',
+  topvote: 'MOST VOTED',
+  lastclick: 'RECENTLY PLAYED',
+  changed: 'RECENTLY UPDATED',
+  favorites: 'FAVORITES',
+};
+
+const MODE_ENDPOINTS = {
+  topclick: '/json/stations/topclick/100',
+  topvote: '/json/stations/topvote/100',
+  lastclick: '/json/stations/lastclick/100',
+  changed: '/json/stations/lastchange/100',
+};
+
+// ── Persistent storage ──
+// Storage can be blocked (privacy modes, file://) or hold corrupt data;
+// neither may take the whole app down.
+function loadJSON(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw == null ? fallback : JSON.parse(raw);
+  } catch {
+    return fallback;
+  }
+}
+
+function saveJSON(key, value) {
+  try { localStorage.setItem(key, JSON.stringify(value)); } catch {}
+}
+
+function loadVoted() {
+  const list = loadJSON('voted', []);
+  return new Set(Array.isArray(list) ? list.filter(x => typeof x === 'string') : []);
+}
+
+// Fields kept for a favorite, so it can be listed and played without the API.
+const FAVORITE_FIELDS = [
+  'stationuuid', 'name', 'url', 'url_resolved', 'homepage', 'favicon', 'tags',
+  'country', 'countrycode', 'language', 'codec', 'bitrate', 'votes', 'clickcount', 'hls',
+];
+
+function snapshotStation(s) {
+  const out = {};
+  for (const k of FAVORITE_FIELDS) if (s[k] !== undefined) out[k] = s[k];
+  return out;
+}
+
+function loadFavorites() {
+  const list = loadJSON('favorites', []);
+  const map = new Map();
+  if (Array.isArray(list)) {
+    for (const s of list) {
+      if (s && typeof s.stationuuid === 'string') map.set(s.stationuuid, s);
+    }
+  }
+  return map;
+}
+
 // ── State ──
 const state = {
   apiBase: null,
   serverList: [...API_SERVERS_FALLBACK],
   stations: [],
-  currentIndex: -1,
-  currentStation: null,
+  listView: 'mode',        // what the list shows: 'mode' | 'favorites' | 'tag' | 'search'
+  currentIndex: -1,        // index of currentStation in `stations`, or -1 if not in this list
+  currentStation: null,    // stays set after Stop, so Play resumes the same station
   isPlaying: false,
   volume: 0.8,
   muted: false,
-  votedUUIDs: new Set(JSON.parse(localStorage.getItem('voted') || '[]')),
+  votedUUIDs: loadVoted(),
+  favorites: loadFavorites(),
   activeTag: null,
   mode: 'topclick',
   audioCtx: null,
   analyser: null,
   sourceNode: null,
   animFrame: null,
+  // Stream connection
+  playGen: 0,              // bumped on every start/stop; stale callbacks compare against it
+  candidates: [],          // [{ url, viz }] attempts for the current station, in order
+  candIndex: 0,
+  usingViz: false,         // true when the playing element feeds the analyser
 };
 
-const audio = new Audio();
-audio.crossOrigin = 'anonymous';
+// Two audio elements. `audioViz` requests streams with CORS and is routed through
+// Web Audio for the visualizer; most radio servers don't send CORS headers, and
+// such a request fails outright. `audioPlain` makes a normal request instead: it
+// plays those streams, without the visualizer.
+const audioViz = new Audio();
+audioViz.crossOrigin = 'anonymous';
+audioViz.preload = 'none';
+const audioPlain = new Audio();
+audioPlain.preload = 'none';
+let audio = audioViz; // the element currently in use
 
 // ── DOM refs ──
 const $ = id => document.getElementById(id);
@@ -1377,6 +1513,7 @@ const els = {
   listModeLabel: $('list-mode-label'),
   listHex: $('list-hex'),
   listCountLabel: $('list-count-label'),
+  favCount: $('fav-count'),
   npName: $('np-name'),
   npArt: $('np-art'),
   npDisc: $('np-disc'),
@@ -1389,6 +1526,7 @@ const els = {
   btnPlay: $('btn-play'),
   btnPrev: $('btn-prev'),
   btnNext: $('btn-next'),
+  btnFav: $('btn-fav'),
   btnVote: $('btn-vote'),
   btnCopyUrl: $('btn-copy-url'),
   volume: $('volume'),
@@ -1401,6 +1539,16 @@ const els = {
   clock: $('clock'),
   headerHex: $('header-hex'),
   canvas: $('visualizer-canvas'),
+  // Compact / mobile player
+  miniPlayer: $('mobile-mini-player'),
+  mmpName: $('mmp-name'),
+  mmpStatus: $('mmp-status'),
+  mmpPlay: $('mmp-play'),
+  mmpPrev: $('mmp-prev'),
+  mmpNext: $('mmp-next'),
+  mmpMute: $('mmp-mute'),
+  mmpVolume: $('mmp-volume'),
+  mobNpDot: $('mob-np-dot'),
 };
 
 // ── Clock ──
@@ -1438,7 +1586,8 @@ function drawIdle() {
 }
 
 function drawAnalyser() {
-  if (!state.analyser) { drawIdle(); state.animFrame = requestAnimationFrame(drawAnalyser); return; }
+  // Without CORS access the analyser only hears silence, so show the idle pattern.
+  if (!state.analyser || !state.usingViz) { drawIdle(); state.animFrame = requestAnimationFrame(drawAnalyser); return; }
   const w = els.canvas.width, h = els.canvas.height;
   const data = new Uint8Array(state.analyser.frequencyBinCount);
   state.analyser.getByteFrequencyData(data);
@@ -1448,12 +1597,12 @@ function drawAnalyser() {
   ctx.fillRect(0, 0, w, h);
 
   const bw = w / vizBars;
-  const step = Math.floor(data.length / vizBars);
+  const step = Math.max(1, Math.floor(data.length / vizBars));
 
   for (let i = 0; i < vizBars; i++) {
-    let sum = 0;
-    for (let j = 0; j < step; j++) sum += data[i * step + j];
-    const avg = sum / step;
+    let sum = 0, n = 0;
+    for (let j = 0; j < step && i * step + j < data.length; j++, n++) sum += data[i * step + j];
+    const avg = n ? sum / n : 0;
     const bh = (avg / 255) * h * 0.9;
     const x = i * bw + 1;
     const intensity = avg / 255;
@@ -1473,46 +1622,104 @@ function drawAnalyser() {
 let idleFrame;
 function startIdleViz() {
   cancelAnimationFrame(idleFrame);
+  cancelAnimationFrame(state.animFrame);
   function loop() { drawIdle(); idleFrame = requestAnimationFrame(loop); }
   loop();
 }
 
+function startAnalyserViz() {
+  cancelAnimationFrame(idleFrame);
+  cancelAnimationFrame(state.animFrame);
+  state.animFrame = requestAnimationFrame(drawAnalyser);
+}
+
 startIdleViz();
 
-// ── Audio context setup ──
+// ── Audio context setup (needs a user gesture) ──
 function setupAudioContext() {
   if (state.audioCtx) return;
-  state.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-  state.analyser = state.audioCtx.createAnalyser();
-  state.analyser.fftSize = 256;
-  state.analyser.smoothingTimeConstant = 0.8;
-  state.sourceNode = state.audioCtx.createMediaElementSource(audio);
-  state.sourceNode.connect(state.analyser);
-  state.analyser.connect(state.audioCtx.destination);
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  if (!Ctx) return;
+  try {
+    state.audioCtx = new Ctx();
+    const analyser = state.audioCtx.createAnalyser();
+    analyser.fftSize = 256;
+    analyser.smoothingTimeConstant = 0.8;
+    state.sourceNode = state.audioCtx.createMediaElementSource(audioViz);
+    state.sourceNode.connect(analyser);
+    analyser.connect(state.audioCtx.destination);
+    state.analyser = analyser;
+  } catch {
+    state.analyser = null; // playback still works, just without the visualizer
+  }
+}
+
+// ── URL helpers ──
+// Parse a URL from the (community-edited) station database. Only http(s) is
+// accepted, so values such as `javascript:` can never end up in an href.
+function safeHttpUrl(raw, upgradeOnHttpsPage = false) {
+  if (typeof raw !== 'string' || !raw.trim()) return null;
+  let str = raw.trim();
+  if (!/^[a-z][a-z0-9+.-]*:/i.test(str)) str = 'http://' + str;
+  try {
+    const u = new URL(str);
+    if (u.protocol !== 'http:' && u.protocol !== 'https:') return null;
+    if (upgradeOnHttpsPage && u.protocol === 'http:' && location.protocol === 'https:') u.protocol = 'https:';
+    return u;
+  } catch {
+    return null;
+  }
+}
+
+function hostOf(url) {
+  try { return new URL(url).hostname; } catch { return String(url); }
 }
 
 // ── API utilities ──
-async function apiFetch(path, retries = 0) {
-  const servers = state.serverList;
-  const base = state.apiBase || servers[0];
-  const url = `${base}${path}`;
-  try {
-    const res = await fetch(url, {
-      headers: { 'User-Agent': 'GRIDFM/1.0', 'Accept': 'application/json' }
-    });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    return await res.json();
-  } catch (e) {
-    if (retries < servers.length - 1) {
-      const fallback = servers[(servers.indexOf(base) + 1) % servers.length];
-      state.apiBase = fallback;
-      els.footerNode.textContent = new URL(fallback).hostname;
-      els.errorBar.classList.add('show');
-      setTimeout(() => els.errorBar.classList.remove('show'), 3000);
-      return apiFetch(path, retries + 1);
-    }
-    throw e;
+// An AbortSignal that fires on timeout or when `outer` aborts.
+function timeoutSignal(ms, outer) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(new DOMException('Request timed out', 'TimeoutError')), ms);
+  const onOuterAbort = () => ctrl.abort(outer.reason);
+  if (outer) {
+    if (outer.aborted) onOuterAbort();
+    else outer.addEventListener('abort', onOuterAbort, { once: true });
   }
+  return {
+    signal: ctrl.signal,
+    done() { clearTimeout(timer); outer?.removeEventListener('abort', onOuterAbort); },
+  };
+}
+
+// GET a JSON path from the current node, failing over to the other nodes in turn.
+// No custom headers: browsers won't send a custom User-Agent, and Firefox would
+// preflight every request because of it.
+async function apiFetch(path, { signal } = {}) {
+  const servers = state.serverList.length ? state.serverList : API_SERVERS_FALLBACK;
+  const startAt = Math.max(0, servers.indexOf(state.apiBase));
+  let lastErr = new Error('NO API NODES');
+
+  for (let k = 0; k < servers.length; k++) {
+    if (signal?.aborted) throw signal.reason ?? new DOMException('Aborted', 'AbortError');
+    const base = servers[(startAt + k) % servers.length];
+    if (k > 0) {
+      state.apiBase = base;
+      els.footerNode.textContent = hostOf(base);
+      flashError('⚠ API ERROR — SWITCHING TO BACKUP NODE...', 3000);
+    }
+    const t = timeoutSignal(API_TIMEOUT_MS, signal);
+    try {
+      const res = await fetch(`${base}${path}`, { signal: t.signal });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return await res.json();
+    } catch (e) {
+      if (signal?.aborted) throw e; // the caller cancelled; don't fail over
+      lastErr = (e?.name === 'TimeoutError' || e?.name === 'AbortError') ? new Error('TIMEOUT') : e;
+    } finally {
+      t.done();
+    }
+  }
+  throw lastErr;
 }
 
 // ── Server discovery ──
@@ -1527,12 +1734,11 @@ function shuffle(arr) {
 async function fetchServerList() {
   try {
     const res = await fetch('https://all.api.radio-browser.info/json/servers', {
-      headers: { 'User-Agent': 'GRIDFM/1.0' },
       signal: AbortSignal.timeout(4000),
     });
     if (!res.ok) throw new Error('non-ok');
     const data = await res.json();
-    const servers = data.map(s => `https://${s.name}`).filter(Boolean);
+    const servers = [...new Set(data.map(s => s?.name).filter(Boolean))].map(n => `https://${n}`);
     if (servers.length > 0) return shuffle(servers);
   } catch {}
   return shuffle([...API_SERVERS_FALLBACK]);
@@ -1545,16 +1751,14 @@ async function discoverServer() {
 
   for (const server of state.serverList) {
     try {
-      const res = await fetch(`${server}/json/stats`, {
-        headers: { 'User-Agent': 'GRIDFM/1.0' }, signal: AbortSignal.timeout(3000)
-      });
+      const res = await fetch(`${server}/json/stats`, { signal: AbortSignal.timeout(3000) });
       if (res.ok) {
         state.apiBase = server;
-        els.footerNode.textContent = new URL(server).hostname;
+        els.footerNode.textContent = hostOf(server);
         els.apiStatusDot.className = 'status-dot';
         els.apiStatusText.textContent = 'ONLINE';
-        els.headerHex.textContent = `0xA3F2 // RADIO BROWSER API // NODE: ${new URL(server).hostname.split('.')[0].toUpperCase()}`;
-        setStatus('NODE ESTABLISHED: ' + new URL(server).hostname);
+        els.headerHex.textContent = `0xA3F2 // RADIO BROWSER API // NODE: ${hostOf(server).split('.')[0].toUpperCase()}`;
+        setStatus('NODE ESTABLISHED: ' + hostOf(server));
         return true;
       }
     } catch {}
@@ -1565,9 +1769,17 @@ async function discoverServer() {
   return false;
 }
 
-// ── Status bar ──
+// ── Status bar / error bar ──
 function setStatus(msg) {
   els.statusMsg.textContent = msg;
+}
+
+let errorBarTimer = null;
+function flashError(msg, ms) {
+  els.errorBar.textContent = msg;
+  els.errorBar.classList.add('show');
+  clearTimeout(errorBarTimer);
+  errorBarTimer = setTimeout(() => els.errorBar.classList.remove('show'), ms);
 }
 
 // ── Load countries ──
@@ -1609,8 +1821,17 @@ function buildTagCloud(tags) {
 }
 
 // ── Render stations ──
-function renderStations(stations, label) {
+const EQ_HTML = `<div class="eq-mini">
+  <div class="eq-mini-bar"></div><div class="eq-mini-bar"></div>
+  <div class="eq-mini-bar"></div><div class="eq-mini-bar"></div>
+</div>`;
+
+function renderStations(stations, emptyMsg = ['NO STATIONS FOUND', 'TRY ADJUSTING YOUR FILTERS']) {
   state.stations = stations;
+  // The list may have changed under the current station: find it again (or -1).
+  const curId = state.currentStation?.stationuuid;
+  state.currentIndex = curId ? stations.findIndex(s => s.stationuuid === curId) : -1;
+
   els.stationList.innerHTML = '';
   const count = stations.length;
   els.listHex.textContent = `// RESULTS: ${count}`;
@@ -1620,8 +1841,8 @@ function renderStations(stations, label) {
   if (!count) {
     els.stationList.innerHTML = `<div class="list-message">
       <div class="big">◈</div>
-      <div>NO STATIONS FOUND</div>
-      <div class="sub">TRY ADJUSTING YOUR FILTERS</div>
+      <div>${escHtml(emptyMsg[0])}</div>
+      <div class="sub">${escHtml(emptyMsg[1])}</div>
     </div>`;
     return;
   }
@@ -1629,101 +1850,139 @@ function renderStations(stations, label) {
   const frag = document.createDocumentFragment();
   stations.forEach((s, i) => {
     const item = document.createElement('div');
-    item.className = 'station-item' + (state.currentStation?.stationuuid === s.stationuuid ? ' playing' : '');
+    item.className = 'station-item';
     item.dataset.index = i;
+    item.dataset.uuid = s.stationuuid;
 
     const tags = (s.tags || '').split(',').filter(Boolean).slice(0, 4).join(' · ');
     const codec = (s.codec || '').toUpperCase();
     const bitrate = s.bitrate ? `${s.bitrate}k` : '';
     const country = s.countrycode || s.country || '';
-
-    const indexContent = state.currentStation?.stationuuid === s.stationuuid
-      ? `<div class="eq-mini">
-           <div class="eq-mini-bar"></div><div class="eq-mini-bar"></div>
-           <div class="eq-mini-bar"></div><div class="eq-mini-bar"></div>
-         </div>`
-      : `${(i + 1).toString().padStart(3, '0')}`;
+    const fav = state.favorites.has(s.stationuuid);
 
     item.innerHTML = `
-      <div class="station-index">${indexContent}</div>
+      <div class="station-index">${(i + 1).toString().padStart(3, '0')}</div>
       <div class="station-info">
         <div class="station-name">${escHtml(s.name || 'UNKNOWN')}</div>
         <div class="station-meta">
-          <span class="codec">${codec}</span>
-          <span class="bitrate">${bitrate}</span>
+          <span class="codec">${escHtml(codec)}</span>
+          <span class="bitrate">${escHtml(bitrate)}</span>
           <span class="country">${escHtml(country)}</span>
           <span>${s.clickcount ? `▶ ${fmtNum(s.clickcount)}` : ''}</span>
         </div>
         <div class="station-tags-row">${escHtml(tags)}</div>
       </div>
       <div class="station-actions">
-        <button class="vote-btn ${state.votedUUIDs.has(s.stationuuid) ? 'voted' : ''}" data-uuid="${s.stationuuid}" title="Vote">▲</button>
+        <button class="fav-btn ${fav ? 'faved' : ''}" title="${fav ? 'Remove from favorites' : 'Add to favorites'}">${fav ? '★' : '☆'}</button>
+        <button class="vote-btn ${state.votedUUIDs.has(s.stationuuid) ? 'voted' : ''}" title="Vote">▲</button>
         <div class="vote-count">${fmtNum(s.votes || 0)}</div>
       </div>`;
-
-    item.addEventListener('click', e => {
-      if (e.target.classList.contains('vote-btn')) {
-        voteStation(s, e.target);
-        return;
-      }
-      playStation(i);
-    });
 
     frag.appendChild(item);
   });
 
   els.stationList.appendChild(frag);
+  refreshListHighlight();
 }
 
-// ── Load modes ──
-async function loadMode(mode) {
-  state.mode = mode;
-  state.activeTag = null;
+// One delegated listener for every row.
+els.stationList.addEventListener('click', e => {
+  const item = e.target.closest('.station-item');
+  if (!item) return;
+  const index = Number(item.dataset.index);
+  const s = state.stations[index];
+  if (!s) return;
+  if (e.target.closest('.vote-btn')) { voteStation(s); return; }
+  if (e.target.closest('.fav-btn')) { toggleFavorite(s); return; }
+  playStation(index);
+});
+
+function rowsFor(uuid) {
+  return els.stationList.querySelectorAll(`.station-item[data-uuid="${CSS.escape(uuid)}"]`);
+}
+
+// Mark the current station's row: `current` when selected, `playing` (with the
+// equalizer) while it plays.
+function refreshListHighlight() {
+  els.stationList.querySelectorAll('.station-item').forEach(el => {
+    const i = Number(el.dataset.index);
+    const isCurrent = i === state.currentIndex;
+    const live = isCurrent && state.isPlaying;
+    el.classList.toggle('current', isCurrent && !live);
+    el.classList.toggle('playing', live);
+    const idx = el.querySelector('.station-index');
+    const view = live ? 'eq' : 'num';
+    if (idx.dataset.view !== view) {
+      idx.dataset.view = view;
+      if (live) idx.innerHTML = EQ_HTML;
+      else idx.textContent = (i + 1).toString().padStart(3, '0');
+    }
+  });
+}
+
+// ── List loading ──
+// Only the latest list request may render; starting a new one cancels the old.
+let listRequest = null;
+function beginListRequest(view) {
+  listRequest?.abort();
+  listRequest = new AbortController();
+  state.listView = view;
+  return listRequest;
+}
+
+function clearActiveTags() {
   document.querySelectorAll('.tag').forEach(t => t.classList.remove('active'));
+}
+
+function setActiveQuickLink(mode) {
   document.querySelectorAll('.quick-link').forEach(ql => {
     ql.classList.toggle('active', ql.dataset.mode === mode);
   });
+}
 
-  const labels = {
-    topclick: 'TOP STATIONS',
-    topvote: 'MOST VOTED',
-    lastclick: 'RECENTLY PLAYED',
-    changed: 'RECENTLY UPDATED',
-  };
-  els.listModeLabel.textContent = labels[mode] || mode.toUpperCase();
+function showStationsTabOnMobile() {
+  if (window.innerWidth <= 600) setMobileTab('stations');
+}
 
+async function loadMode(mode) {
+  state.mode = mode;
+  state.activeTag = null;
+  clearActiveTags();
+  setActiveQuickLink(mode);
+  els.listModeLabel.textContent = MODE_LABELS[mode] || mode.toUpperCase();
+
+  if (mode === 'favorites') { showFavorites(); return; }
+
+  const req = beginListRequest('mode');
   showLoading();
-  setStatus(`LOADING ${labels[mode]}...`);
+  setStatus(`LOADING ${MODE_LABELS[mode]}...`);
 
   try {
-    let data;
-    if (mode === 'topclick') {
-      data = await apiFetch('/json/stations/topclick/100');
-    } else if (mode === 'topvote') {
-      data = await apiFetch('/json/stations/topvote/100');
-    } else if (mode === 'lastclick') {
-      data = await apiFetch('/json/stations/lastclick/100');
-    } else if (mode === 'changed') {
-      data = await apiFetch('/json/stations/lastchange/100');
-    }
-    renderStations(data || []);
-    setStatus(`LOADED ${(data||[]).length} STATIONS`);
-    if (window.innerWidth <= 600) setMobileTab('stations');
+    const data = await apiFetch(MODE_ENDPOINTS[mode], { signal: req.signal });
+    if (req !== listRequest) return;
+    renderStations(Array.isArray(data) ? data : []);
+    setStatus(`LOADED ${state.stations.length} STATIONS`);
+    showStationsTabOnMobile();
   } catch (e) {
+    if (req !== listRequest) return;
     showError('FETCH ERROR: ' + e.message);
   }
 }
 
 async function searchByTag(tag) {
+  const req = beginListRequest('tag');
   showLoading();
+  setActiveQuickLink(null);
   els.listModeLabel.textContent = `TAG: ${tag.toUpperCase()}`;
   setStatus(`SEARCHING TAG: ${tag}...`);
   try {
-    const data = await apiFetch(`/json/stations/bytag/${encodeURIComponent(tag)}?order=clickcount&reverse=true&limit=100&hidebroken=true`);
-    renderStations(data || []);
-    setStatus(`${(data||[]).length} STATIONS FOR TAG: ${tag.toUpperCase()}`);
-    if (window.innerWidth <= 600) setMobileTab('stations');
+    const data = await apiFetch(`/json/stations/bytag/${encodeURIComponent(tag)}?order=clickcount&reverse=true&limit=100&hidebroken=true`, { signal: req.signal });
+    if (req !== listRequest) return;
+    renderStations(Array.isArray(data) ? data : []);
+    setStatus(`${state.stations.length} STATIONS FOR TAG: ${tag.toUpperCase()}`);
+    showStationsTabOnMobile();
   } catch (e) {
+    if (req !== listRequest) return;
     showError('FETCH ERROR: ' + e.message);
   }
 }
@@ -1734,10 +1993,11 @@ async function doSearch() {
   const codec = els.codecSelect.value;
   const minBitrate = els.bitrateSelect.value;
 
+  const req = beginListRequest('search');
   showLoading();
   state.activeTag = null;
-  document.querySelectorAll('.tag').forEach(t => t.classList.remove('active'));
-  document.querySelectorAll('.quick-link').forEach(ql => ql.classList.remove('active'));
+  clearActiveTags();
+  setActiveQuickLink(null);
   els.listModeLabel.textContent = 'SEARCH RESULTS';
   setStatus('EXECUTING SEARCH...');
 
@@ -1753,105 +2013,270 @@ async function doSearch() {
   if (minBitrate) params.set('bitrateMin', minBitrate);
 
   try {
-    const data = await apiFetch(`/json/stations/search?${params}`);
-    renderStations(data || []);
-    setStatus(`SEARCH COMPLETE: ${(data||[]).length} RESULTS`);
-    if (window.innerWidth <= 600) setMobileTab('stations');
+    const data = await apiFetch(`/json/stations/search?${params}`, { signal: req.signal });
+    if (req !== listRequest) return;
+    renderStations(Array.isArray(data) ? data : []);
+    setStatus(`SEARCH COMPLETE: ${state.stations.length} RESULTS`);
+    showStationsTabOnMobile();
   } catch (e) {
+    if (req !== listRequest) return;
     showError('SEARCH ERROR: ' + e.message);
   }
 }
 
-// ── Play ──
+// ── Favorites ──
+const FAV_EMPTY_MSG = ['NO FAVORITES YET', 'PRESS ☆ ON ANY STATION TO SAVE IT HERE'];
+
+function favoritesList() {
+  return [...state.favorites.values()].reverse(); // most recently added first
+}
+
+function saveFavorites() {
+  saveJSON('favorites', [...state.favorites.values()]);
+  updateFavCount();
+}
+
+function updateFavCount() {
+  els.favCount.textContent = state.favorites.size ? String(state.favorites.size) : '';
+}
+
+function rerenderFavoritesKeepingScroll() {
+  const top = els.stationList.scrollTop;
+  renderStations(favoritesList(), FAV_EMPTY_MSG);
+  els.stationList.scrollTop = top;
+}
+
+function showFavorites() {
+  const req = beginListRequest('favorites');
+  renderStations(favoritesList(), FAV_EMPTY_MSG);
+  setStatus(`${state.favorites.size} FAVORITE STATIONS`);
+  showStationsTabOnMobile();
+  refreshFavorites(req);
+}
+
+// Refresh saved favorites from the API (stream URLs and votes change over time).
+// Stations the API no longer knows keep their saved copy.
+async function refreshFavorites(req) {
+  const uuids = [...state.favorites.keys()];
+  if (!uuids.length || !state.apiBase) return;
+  let changed = false;
+  try {
+    for (let i = 0; i < uuids.length; i += 50) {
+      const chunk = uuids.slice(i, i + 50).map(encodeURIComponent).join(',');
+      const data = await apiFetch(`/json/stations/byuuid?uuids=${chunk}`, { signal: req.signal });
+      if (!Array.isArray(data)) continue;
+      for (const fresh of data) {
+        if (fresh?.stationuuid && state.favorites.has(fresh.stationuuid)) {
+          state.favorites.set(fresh.stationuuid, snapshotStation(fresh));
+          changed = true;
+        }
+      }
+    }
+  } catch {}
+  if (!changed) return;
+  saveFavorites();
+  if (req === listRequest && state.listView === 'favorites') rerenderFavoritesKeepingScroll();
+}
+
+function toggleFavorite(s) {
+  const uuid = s.stationuuid;
+  if (!uuid) return;
+  const nowFav = !state.favorites.has(uuid);
+  if (nowFav) {
+    state.favorites.set(uuid, snapshotStation(s));
+    setStatus('ADDED TO FAVORITES: ' + (s.name || uuid));
+  } else {
+    state.favorites.delete(uuid);
+    setStatus('REMOVED FROM FAVORITES: ' + (s.name || uuid));
+  }
+  saveFavorites();
+
+  if (state.listView === 'favorites') {
+    rerenderFavoritesKeepingScroll();
+  } else {
+    rowsFor(uuid).forEach(row => {
+      const btn = row.querySelector('.fav-btn');
+      btn.classList.toggle('faved', nowFav);
+      btn.textContent = nowFav ? '★' : '☆';
+      btn.title = nowFav ? 'Remove from favorites' : 'Add to favorites';
+    });
+  }
+  updateFavButton();
+}
+
+function updateFavButton() {
+  const s = state.currentStation;
+  els.btnFav.textContent = s && state.favorites.has(s.stationuuid)
+    ? '[ ★ IN FAVORITES ]'
+    : '[ ☆ ADD TO FAVORITES ]';
+}
+
+// ── Playback ──
+// Stream attempts for a station, in order. Each URL is tried with CORS first
+// (visualizer works) and then without. On an HTTPS page an http:// stream would be
+// blocked as mixed content, so it is tried as https:// instead.
+function streamCandidates(s) {
+  const pageIsHttps = location.protocol === 'https:';
+  const urls = [];
+  for (const raw of [s.url_resolved, s.url]) {
+    if (typeof raw !== 'string' || !raw.trim()) continue;
+    const u = raw.trim();
+    if (/^http:\/\//i.test(u)) {
+      const upgraded = u.replace(/^http:/i, 'https:');
+      if (pageIsHttps) urls.push(upgraded);
+      else urls.push(u, upgraded);
+    } else {
+      urls.push(u);
+    }
+  }
+  return [...new Set(urls)].flatMap(url => [{ url, viz: true }, { url, viz: false }]);
+}
+
+function silence(el) {
+  el.pause();
+  el.removeAttribute('src');
+  el.load();
+}
+
+function applyVolume() {
+  const v = state.muted ? 0 : state.volume;
+  audioViz.volume = v;
+  audioPlain.volume = v;
+}
+
 function playStation(index) {
   const s = state.stations[index];
-  if (!s) return;
+  if (s) startStation(s);
+}
 
-  state.currentIndex = index;
+function startStation(s) {
+  const gen = ++state.playGen;
   state.currentStation = s;
-
-  // Update list UI
-  document.querySelectorAll('.station-item').forEach((el, i) => {
-    el.classList.toggle('playing', i === index);
-    const indexEl = el.querySelector('.station-index');
-    if (i === index) {
-      indexEl.innerHTML = `<div class="eq-mini">
-        <div class="eq-mini-bar"></div><div class="eq-mini-bar"></div>
-        <div class="eq-mini-bar"></div><div class="eq-mini-bar"></div>
-      </div>`;
-    } else {
-      indexEl.textContent = (i + 1).toString().padStart(3, '0');
-    }
-  });
+  state.currentIndex = state.stations.findIndex(x => x.stationuuid === s.stationuuid);
+  state.isPlaying = true;
+  state.usingViz = false;
+  state.candidates = streamCandidates(s);
+  state.candIndex = 0;
 
   // Setup audio context on first play (requires user gesture)
   setupAudioContext();
-  if (state.audioCtx?.state === 'suspended') state.audioCtx.resume();
+  if (state.audioCtx?.state === 'suspended') state.audioCtx.resume().catch(() => {});
 
-  audio.pause();
-  // Try url_resolved first, fall back to url — both are attempted before surfacing an error
-  const urls = [...new Set([s.url_resolved, s.url].filter(Boolean))];
-  state.streamUrls = urls;
-  state.streamUrlIndex = 0;
-  audio.src = urls[0];
-  audio.volume = state.muted ? 0 : state.volume;
-  audio.play().catch(() => tryNextUrl(s));
-
-  state.isPlaying = true;
   updateNowPlaying(s);
   updatePlayBtn();
+  refreshListHighlight();
+  updateMediaSession(true);
 
   // Register click with API
-  apiFetch(`/json/url/${s.stationuuid}`).catch(() => {});
+  apiFetch(`/json/url/${encodeURIComponent(s.stationuuid)}`).catch(() => {});
 
-  // Start visualizer
-  cancelAnimationFrame(idleFrame);
-  cancelAnimationFrame(state.animFrame);
-  state.animFrame = requestAnimationFrame(drawAnalyser);
-
-  setStatus(`STREAMING: ${s.name}`);
+  startAnalyserViz();
+  tryCandidate(gen);
 }
 
-function tryNextUrl(station) {
-  state.streamUrlIndex = (state.streamUrlIndex || 0) + 1;
-  if (state.streamUrlIndex < (state.streamUrls || []).length) {
-    audio.src = state.streamUrls[state.streamUrlIndex];
-    audio.play().catch(() => tryNextUrl(station));
-  } else {
-    // All URLs exhausted — surface an error, stay on the failed station
-    showStreamError(station);
-  }
+let detachAttempt = null;
+
+function tryCandidate(gen) {
+  if (gen !== state.playGen) return;
+  detachAttempt?.();
+  detachAttempt = null;
+
+  const s = state.currentStation;
+  const c = state.candidates[state.candIndex];
+  if (!c) { showStreamError(s); return; }
+
+  const el = c.viz ? audioViz : audioPlain;
+  silence(c.viz ? audioPlain : audioViz);
+  audio = el;
+  state.usingViz = false;
+  applyVolume();
+  el.src = c.url;
+
+  let failed = false;
+  const fail = () => {
+    if (failed || gen !== state.playGen) return;
+    failed = true;
+    state.candIndex++;
+    tryCandidate(gen);
+  };
+  let started = false;
+  const onPlaying = () => {
+    if (gen !== state.playGen) return;
+    started = true;
+    clearTimeout(timer);
+    state.usingViz = c.viz && !!state.analyser;
+    setStatus(`STREAMING: ${s.name || ''}${c.viz ? '' : ' (NO VISUALIZER: STREAM DISALLOWS CORS)'}`);
+  };
+  const timer = setTimeout(() => { if (!started) fail(); }, STREAM_CONNECT_TIMEOUT_MS);
+  el.addEventListener('playing', onPlaying);
+  el.addEventListener('error', fail);
+  el.addEventListener('ended', fail); // a live stream "ending" means the connection dropped
+  detachAttempt = () => {
+    clearTimeout(timer);
+    el.removeEventListener('playing', onPlaying);
+    el.removeEventListener('error', fail);
+    el.removeEventListener('ended', fail);
+  };
+
+  const total = state.candidates.length;
+  setStatus(`CONNECTING${total > 1 ? ` [${state.candIndex + 1}/${total}]` : ''}: ${s.name || ''}`);
+
+  el.play().catch(err => {
+    if (gen !== state.playGen) return;
+    if (err?.name === 'NotAllowedError') {
+      // Autoplay policy: keep the station selected and wait for the user to press Play.
+      stopPlayback('PRESS PLAY TO START AUDIO');
+      return;
+    }
+    if (err?.name === 'AbortError') return; // interrupted by a newer src; events decide
+    fail();
+  });
+}
+
+// Waiting/buffering status for whichever element is active.
+for (const el of [audioViz, audioPlain]) {
+  el.addEventListener('waiting', () => { if (el === audio && state.isPlaying) setStatus('BUFFERING...'); });
 }
 
 function showStreamError(station) {
-  state.isPlaying = false;
-  updatePlayBtn();
-  els.npDisc.classList.remove('spinning');
-  setStatus(`⚠ STREAM UNAVAILABLE: ${station.name}`);
-  els.errorBar.textContent = `⚠ STREAM UNAVAILABLE — "${station.name}" could not be reached. Choose another station.`;
-  els.errorBar.classList.add('show');
-  setTimeout(() => els.errorBar.classList.remove('show'), 6000);
-  cancelAnimationFrame(state.animFrame);
-  startIdleViz();
+  stopPlayback(`⚠ STREAM UNAVAILABLE: ${station.name}`);
+  flashError(`⚠ STREAM UNAVAILABLE — "${station.name}" could not be reached. Choose another station.`, 6000);
 }
 
-function stopPlayback() {
-  audio.pause();
-  audio.src = '';
+// Stop playback but keep the station selected, so Play resumes it.
+// `keepSource` only pauses the element (used for OS media controls, so the
+// lock-screen/notification controls stay available).
+function stopPlayback(msg = 'PLAYBACK STOPPED', { keepSource = false } = {}) {
+  state.playGen++;
+  detachAttempt?.();
+  detachAttempt = null;
+  if (keepSource) {
+    audioViz.pause();
+    audioPlain.pause();
+  } else {
+    silence(audioViz);
+    silence(audioPlain);
+  }
   state.isPlaying = false;
-  state.currentStation = null;
-  state.currentIndex = -1;
-  els.npDisc.classList.remove('spinning');
+  state.usingViz = false;
   updatePlayBtn();
-  els.footerPlaying.textContent = 'NONE';
-  els.footerCodec.textContent = '—';
-  document.querySelectorAll('.station-item').forEach((el, i) => {
-    el.classList.remove('playing');
-    el.querySelector('.station-index').textContent = (i + 1).toString().padStart(3, '0');
-  });
-  cancelAnimationFrame(state.animFrame);
+  refreshListHighlight();
+  updateMediaSession();
   startIdleViz();
-  setStatus('PLAYBACK STOPPED');
+  setStatus(msg);
+}
+
+function togglePlay() {
+  if (state.isPlaying) stopPlayback();
+  else if (state.currentStation) startStation(state.currentStation);
+  else if (state.stations.length > 0) playStation(0);
+}
+
+function stepStation(dir) {
+  const n = state.stations.length;
+  if (!n) return;
+  const i = state.currentIndex;
+  playStation(i < 0 ? (dir > 0 ? 0 : n - 1) : (i + dir + n) % n);
 }
 
 function updateNowPlaying(s) {
@@ -1863,8 +2288,15 @@ function updateNowPlaying(s) {
   els.footerPlaying.textContent = s.name || '—';
   els.footerCodec.textContent = s.codec || '—';
 
-  if (s.homepage) {
-    els.npHomepage.innerHTML = `<a href="${escHtml(s.homepage)}" target="_blank" rel="noopener">${escHtml(new URL(s.homepage.startsWith('http') ? s.homepage : 'http://' + s.homepage).hostname)}</a>`;
+  const home = safeHttpUrl(s.homepage);
+  els.npHomepage.textContent = '';
+  if (home) {
+    const a = document.createElement('a');
+    a.href = home.href;
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    a.textContent = home.hostname;
+    els.npHomepage.appendChild(a);
   } else {
     els.npHomepage.textContent = '—';
   }
@@ -1876,8 +2308,9 @@ function updateNowPlaying(s) {
   const artArea = els.npArt;
   const existingImg = artArea.querySelector('img');
   const disc = els.npDisc;
+  const favicon = safeHttpUrl(s.favicon, true);
 
-  if (s.favicon) {
+  if (favicon) {
     if (!existingImg) {
       const img = document.createElement('img');
       img.alt = '';
@@ -1886,15 +2319,15 @@ function updateNowPlaying(s) {
       artArea.appendChild(img);
     }
     const img = artArea.querySelector('img');
-    img.src = s.favicon;
+    img.src = favicon.href;
     disc.style.display = 'none';
   } else {
     if (existingImg) existingImg.remove();
     disc.style.display = 'flex';
   }
 
-  disc.classList.add('spinning');
   updateMiniPlayer();
+  updateFavButton();
 
   // Update vote button
   els.btnVote.textContent = state.votedUUIDs.has(s.stationuuid)
@@ -1908,70 +2341,129 @@ function updatePlayBtn() {
   updateMiniPlayer();
 }
 
-// ── Voting ──
-async function voteStation(station, btn) {
-  const uuid = station.stationuuid;
-  if (state.votedUUIDs.has(uuid)) { setStatus('ALREADY VOTED FOR THIS STATION'); return; }
+// ── Media Session (lock screen, notification and hardware media keys) ──
+const hasMediaSession = 'mediaSession' in navigator;
+
+function updateMediaSession(stationChanged = false) {
+  if (!hasMediaSession) return;
+  const s = state.currentStation;
   try {
-    await apiFetch(`/json/vote/${uuid}`);
-    state.votedUUIDs.add(uuid);
-    localStorage.setItem('voted', JSON.stringify([...state.votedUUIDs]));
-    if (btn) { btn.classList.add('voted'); }
-    const countEl = btn?.nextElementSibling;
-    if (countEl) countEl.textContent = fmtNum((parseInt(countEl.textContent.replace(/,/g, '')) || 0) + 1);
-    if (state.currentStation?.stationuuid === uuid) {
-      els.btnVote.textContent = '[ ✓ VOTED ]';
-      els.npVotes.textContent = fmtNum((parseInt(els.npVotes.textContent.replace(/,/g, '')) || 0) + 1);
+    if (stationChanged && s && typeof MediaMetadata !== 'undefined') {
+      const art = safeHttpUrl(s.favicon, true);
+      const tags = (s.tags || '').split(',').filter(Boolean).slice(0, 3).join(', ');
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: s.name || 'Unknown station',
+        artist: [s.country, tags].filter(Boolean).join(' · '),
+        album: 'GRID.FM',
+        artwork: art ? [{ src: art.href }] : [],
+      });
     }
-    setStatus('VOTE REGISTERED: ' + station.name);
-  } catch (e) {
-    setStatus('VOTE ERROR: ' + e.message);
+    navigator.mediaSession.playbackState = !s ? 'none' : state.isPlaying ? 'playing' : 'paused';
+  } catch {}
+}
+
+function initMediaSession() {
+  if (!hasMediaSession) return;
+  const handlers = {
+    play: () => { if (!state.isPlaying) togglePlay(); },
+    pause: () => { if (state.isPlaying) stopPlayback('PLAYBACK PAUSED', { keepSource: true }); },
+    stop: () => { if (state.isPlaying) stopPlayback(); },
+    previoustrack: () => stepStation(-1),
+    nexttrack: () => stepStation(1),
+  };
+  for (const [action, handler] of Object.entries(handlers)) {
+    try { navigator.mediaSession.setActionHandler(action, handler); } catch {}
   }
 }
 
-// ── Controls ──
-els.btnPlay.addEventListener('click', () => {
-  if (state.isPlaying) {
-    stopPlayback();
-  } else if (state.currentIndex >= 0) {
-    playStation(state.currentIndex);
-  } else if (state.stations.length > 0) {
-    playStation(0);
+// ── Voting ──
+async function voteStation(station) {
+  const uuid = station.stationuuid;
+  if (state.votedUUIDs.has(uuid)) { setStatus('ALREADY VOTED FOR THIS STATION'); return; }
+  try {
+    const res = await apiFetch(`/json/vote/${encodeURIComponent(uuid)}`);
+    // The API answers HTTP 200 with { ok: false, message } when it refuses a vote.
+    if (!res || res.ok === false) throw new Error(res?.message || 'VOTE REJECTED');
+    state.votedUUIDs.add(uuid);
+    saveJSON('voted', [...state.votedUUIDs]);
+    bumpVotes(uuid);
+    setStatus('VOTE REGISTERED: ' + station.name);
+  } catch (e) {
+    setStatus('VOTE ERROR: ' + String(e.message).toUpperCase());
   }
-});
+}
 
-els.btnPrev.addEventListener('click', () => {
-  if (state.currentIndex > 0) playStation(state.currentIndex - 1);
-  else if (state.stations.length > 0) playStation(state.stations.length - 1);
-});
+// Add one vote to every in-memory copy of the station and refresh what shows it.
+function bumpVotes(uuid) {
+  const copies = new Set([
+    ...state.stations.filter(s => s.stationuuid === uuid),
+    state.currentStation?.stationuuid === uuid ? state.currentStation : null,
+    state.favorites.get(uuid),
+  ].filter(Boolean));
+  copies.forEach(s => { s.votes = (Number(s.votes) || 0) + 1; });
+  if (state.favorites.has(uuid)) saveFavorites();
 
-els.btnNext.addEventListener('click', () => {
-  if (state.currentIndex < state.stations.length - 1) playStation(state.currentIndex + 1);
-  else if (state.stations.length > 0) playStation(0);
-});
+  rowsFor(uuid).forEach(row => {
+    const s = state.stations[Number(row.dataset.index)];
+    row.querySelector('.vote-btn').classList.add('voted');
+    row.querySelector('.vote-count').textContent = fmtNum(s?.votes || 0);
+  });
+  if (state.currentStation?.stationuuid === uuid) {
+    els.btnVote.textContent = '[ ✓ VOTED ]';
+    els.npVotes.textContent = fmtNum(state.currentStation.votes || 0);
+  }
+}
 
-els.volume.addEventListener('input', () => {
-  const v = parseInt(els.volume.value) / 100;
-  state.volume = v;
-  audio.volume = state.muted ? 0 : v;
-  els.volLabel.textContent = els.volume.value + '%';
-  els.volIcon.textContent = v === 0 ? '🔇' : v < 0.4 ? '🔉' : '🔊';
-});
+// ── Volume ──
+function volumeIcon() {
+  return state.muted || state.volume === 0 ? '🔇' : state.volume < 0.4 ? '🔉' : '🔊';
+}
 
-els.volIcon.addEventListener('click', () => {
+function syncVolumeUI() {
+  const pct = Math.round(state.volume * 100);
+  els.volume.value = pct;
+  els.mmpVolume.value = pct;
+  els.volLabel.textContent = pct + '%';
+  els.volIcon.textContent = volumeIcon();
+  els.mmpMute.textContent = volumeIcon();
+}
+
+function onVolumeInput(e) {
+  state.volume = parseInt(e.target.value, 10) / 100;
+  applyVolume();
+  syncVolumeUI();
+}
+
+function toggleMute() {
   state.muted = !state.muted;
-  audio.volume = state.muted ? 0 : state.volume;
-  els.volIcon.textContent = state.muted ? '🔇' : state.volume < 0.4 ? '🔉' : '🔊';
+  applyVolume();
+  syncVolumeUI();
+}
+
+// ── Controls ──
+els.btnPlay.addEventListener('click', togglePlay);
+els.btnPrev.addEventListener('click', () => stepStation(-1));
+els.btnNext.addEventListener('click', () => stepStation(1));
+
+els.volume.addEventListener('input', onVolumeInput);
+els.mmpVolume.addEventListener('input', onVolumeInput);
+els.volIcon.addEventListener('click', toggleMute);
+els.mmpMute.addEventListener('click', toggleMute);
+
+els.btnFav.addEventListener('click', () => {
+  if (state.currentStation) toggleFavorite(state.currentStation);
 });
 
 els.btnVote.addEventListener('click', () => {
-  if (state.currentStation) voteStation(state.currentStation, null);
+  if (state.currentStation) voteStation(state.currentStation);
 });
 
 els.btnCopyUrl.addEventListener('click', () => {
   if (!state.currentStation) return;
   const url = state.currentStation.url_resolved || state.currentStation.url;
-  navigator.clipboard.writeText(url).then(() => setStatus('STREAM URL COPIED TO CLIPBOARD'));
+  navigator.clipboard.writeText(url)
+    .then(() => setStatus('STREAM URL COPIED TO CLIPBOARD'))
+    .catch(() => setStatus('COULD NOT COPY STREAM URL'));
 });
 
 els.searchBtn.addEventListener('click', doSearch);
@@ -1980,11 +2472,6 @@ els.searchInput.addEventListener('keydown', e => { if (e.key === 'Enter') doSear
 document.querySelectorAll('.quick-link').forEach(ql => {
   ql.addEventListener('click', () => loadMode(ql.dataset.mode));
 });
-
-audio.addEventListener('ended', () => { if (state.isPlaying && state.currentIndex < state.stations.length - 1) playStation(state.currentIndex + 1); });
-audio.addEventListener('error', () => { if (!state.isPlaying || !state.currentStation) return; tryNextUrl(state.currentStation); });
-audio.addEventListener('waiting', () => { if (state.isPlaying) setStatus('BUFFERING...'); });
-audio.addEventListener('playing', () => setStatus(`STREAMING: ${state.currentStation?.name || ''}`));
 
 // ── Helpers ──
 function showLoading() {
@@ -2005,53 +2492,39 @@ function showError(msg) {
 }
 
 function escHtml(s) {
-  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 }
 
 function fmtNum(n) {
-  return Number(n).toLocaleString();
+  return (Number(n) || 0).toLocaleString();
 }
 
 // ── Mobile Tab Navigation ──
-const mobileNav = $('mobile-nav');
-const mobileMiniPlayer = $('mobile-mini-player');
-const mmpName = $('mmp-name');
-const mmpStatus = $('mmp-status');
-const mmpPlayBtn = $('mmp-play');
-const mmpPrevBtn = $('mmp-prev');
-const mmpNextBtn = $('mmp-next');
-const mobNpDot = $('mob-np-dot');
-
-let activeMobTab = 'stations';
-
 function setMobileTab(tab) {
-  activeMobTab = tab;
   document.querySelectorAll('.mob-tab').forEach(t =>
     t.classList.toggle('active', t.dataset.tab === tab));
-  const sidebar = $('sidebar');
-  const nowplaying = $('nowplaying');
-  sidebar.classList.toggle('mob-active', tab === 'browse');
-  nowplaying.classList.toggle('mob-active', tab === 'nowplaying');
+  $('sidebar').classList.toggle('mob-active', tab === 'browse');
+  $('nowplaying').classList.toggle('mob-active', tab === 'nowplaying');
 }
 
 document.querySelectorAll('.mob-tab').forEach(t =>
   t.addEventListener('click', () => setMobileTab(t.dataset.tab)));
 
-mmpPlayBtn.addEventListener('click', () => els.btnPlay.click());
-mmpPrevBtn.addEventListener('click', () => els.btnPrev.click());
-mmpNextBtn.addEventListener('click', () => els.btnNext.click());
+els.mmpPlay.addEventListener('click', togglePlay);
+els.mmpPrev.addEventListener('click', () => stepStation(-1));
+els.mmpNext.addEventListener('click', () => stepStation(1));
 
 function updateMiniPlayer() {
   const s = state.currentStation;
   if (s) {
-    mobileMiniPlayer.classList.add('visible');
-    mmpName.textContent = s.name || 'UNKNOWN STATION';
-    mmpStatus.textContent = state.isPlaying ? '▶  STREAMING' : '■  STOPPED';
-    mmpPlayBtn.textContent = state.isPlaying ? '■' : '▶';
-    mobNpDot.classList.toggle('visible', state.isPlaying);
+    els.miniPlayer.classList.add('visible');
+    els.mmpName.textContent = s.name || 'UNKNOWN STATION';
+    els.mmpStatus.textContent = state.isPlaying ? '▶  STREAMING' : '■  STOPPED';
+    els.mmpPlay.textContent = state.isPlaying ? '■' : '▶';
+    els.mobNpDot.classList.toggle('visible', state.isPlaying);
   } else {
-    mobileMiniPlayer.classList.remove('visible');
-    mobNpDot.classList.remove('visible');
+    els.miniPlayer.classList.remove('visible');
+    els.mobNpDot.classList.remove('visible');
   }
 }
 
@@ -2059,6 +2532,10 @@ function updateMiniPlayer() {
 // ── Init ──
 async function init() {
   buildTagCloud(POPULAR_TAGS);
+  updateFavCount();
+  syncVolumeUI();
+  applyVolume();
+  initMediaSession();
 
   const ok = await discoverServer();
   if (!ok) {

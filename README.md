@@ -9,14 +9,17 @@ A cyberpunk-styled internet radio player built as a single HTML file. No build s
 ## Features
 
 - **Browse & Search** — search by station name or tag, filter by country, codec, and bitrate
-- **Browse Modes** — Top Stations, Most Voted, Recently Played, Recently Updated
+- **Browse Modes** — Top Stations, Most Voted, Recently Played, Recently Updated, Favorites
+- **Favorites** — star any station; favorites are saved in `localStorage` and refreshed from the API when opened
 - **Genre Tag Cloud** — one-click browsing across 29 popular genre tags
-- **Audio Visualizer** — real-time frequency bar visualizer via the Web Audio API
+- **Audio Visualizer** — real-time frequency bar visualizer via the Web Audio API (streams whose servers don't allow CORS still play, without the visualizer)
+- **Media Session** — lock-screen / notification controls and hardware media keys (play, pause, previous, next)
 - **Now Playing Panel** — station art/favicon, rotating disc animation, play/stop/prev/next controls, volume slider with mute
 - **Voting** — vote for stations directly from the UI; votes are persisted in `localStorage`
 - **Copy Stream URL** — copies the resolved stream URL to the clipboard
-- **Automatic API Failover** — discovers live Radio Browser API nodes at startup and falls back to backup nodes on error
-- **Responsive Layout** — three-column desktop view collapses to a mobile layout with a bottom nav bar and floating mini-player
+- **Automatic API Failover** — discovers live Radio Browser API nodes at startup and falls back to backup nodes on error or timeout
+- **Stream Fallbacks** — tries each station's resolved and original URLs, upgrading `http://` streams to `https://` when the page is served over HTTPS
+- **Responsive Layout** — three-column desktop view collapses to a compact player bar on tablets and a mobile layout with a bottom nav bar and floating mini-player
 - **Retro Aesthetics** — CRT scanlines, animated grid background, glitch effects, and neon glow — all pure CSS
 
 ## Usage
