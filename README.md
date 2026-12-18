@@ -27,6 +27,10 @@ A cyberpunk-styled internet radio player built as a single HTML file. No build s
 - **Responsive Layout** — three-column desktop view collapses to a compact player bar on tablets and a mobile layout with a bottom nav bar and floating mini-player (safe-area aware on notched phones)
 - **Retro Aesthetics** — CRT scanlines, animated grid background, glitch effects, and neon glow — all pure CSS
 
+## Android App
+
+The [`android/`](android/) folder holds an Android app (phones and tablets) built around the same UI, with native audio: it keeps playing in the background, has notification and lock-screen controls, and reconnects when the phone switches between Wi-Fi and mobile data. See [android/README.md](android/README.md) to build and install it.
+
 ## Usage
 
 Open `index.html` in any modern browser. No server required.
