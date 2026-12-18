@@ -31,6 +31,11 @@ android {
         jvmTarget = "17"
     }
 
+    lint {
+        textReport = true
+        textOutput = file("stdout") // show findings in the build log (and CI)
+    }
+
     // The web UI is the repository's own index.html, copied in at build time
     // (see copyWebUi below), so the app and the website never drift apart.
     sourceSets["main"].assets.srcDir(layout.buildDirectory.dir("generated/webui"))
