@@ -5,12 +5,12 @@ plugins {
 
 android {
     namespace = "fm.grid.radio"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "fm.grid.radio"
         minSdk = 26
-        targetSdk = 35
+        targetSdk = 36
         versionCode = 1
         versionName = "1.0"
     }
@@ -48,11 +48,11 @@ val copyWebUi by tasks.registering(Copy::class) {
 tasks.named("preBuild") { dependsOn(copyWebUi) }
 
 dependencies {
-    val media3 = "1.5.1"
+    val media3 = "1.11.1"
     implementation("androidx.media3:media3-exoplayer:$media3")
     implementation("androidx.media3:media3-exoplayer-hls:$media3")
     implementation("androidx.media3:media3-session:$media3")
-    implementation("androidx.core:core-ktx:1.15.0")
-    implementation("androidx.activity:activity-ktx:1.9.3")
-    implementation("androidx.webkit:webkit:1.12.1")
+    implementation("androidx.core:core-ktx:1.20.0")
+    implementation("androidx.activity:activity-ktx:1.13.0")
+    implementation("androidx.webkit:webkit:1.18.0")
 }

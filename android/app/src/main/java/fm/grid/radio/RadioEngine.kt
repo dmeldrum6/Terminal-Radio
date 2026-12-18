@@ -80,10 +80,10 @@ class RadioEngine(
 
         override fun onPlaybackStateChanged(state: Int) {
             if (!wantPlay) return
-            when (state) {
-                Player.STATE_BUFFERING -> if (policy.established && status == "streaming") setStatus("buffering")
-                // A live stream never ends: the server closed the connection.
-                Player.STATE_ENDED -> onStreamFailed()
+            if (state == Player.STATE_BUFFERING && policy.established && status == "streaming") {
+                setStatus("buffering")
+            } else if (state == Player.STATE_ENDED) {
+                onStreamFailed() // a live stream never ends: the server closed the connection
             }
         }
 

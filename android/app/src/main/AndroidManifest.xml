@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <!-- Streams and the station database. Works the same over Wi-Fi or mobile data. -->
     <uses-permission android:name="android.permission.INTERNET" />
@@ -32,9 +33,11 @@
             </intent-filter>
         </activity>
 
+        <!-- Exported so the system, Bluetooth devices and cars can control playback. -->
         <service
             android:name=".PlaybackService"
             android:exported="true"
+            tools:ignore="ExportedService"
             android:foregroundServiceType="mediaPlayback">
             <intent-filter>
                 <action android:name="androidx.media3.session.MediaSessionService" />
