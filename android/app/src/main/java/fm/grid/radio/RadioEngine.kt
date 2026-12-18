@@ -191,6 +191,7 @@ class RadioEngine(
             return
         }
         if (!isOnline()) {
+            player.stop() // don't keep playing what's left of another station
             waitingForNetwork = true
             setStatus("waiting")
             return
@@ -233,6 +234,8 @@ class RadioEngine(
 
     /** The player is retrying a dropped connection by itself. */
     private fun onRetrying() {
+        // Still playing from the buffer: the retry may well succeed before anyone notices.
+        if (player.isPlaying) return
         if (wantPlay && policy.established) setStatus(if (isOnline()) "reconnecting" else "waiting")
     }
 
