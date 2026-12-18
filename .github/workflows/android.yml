@@ -21,7 +21,8 @@ jobs:
           java-version: '17'
       - uses: gradle/actions/setup-gradle@v4
       - name: Build debug APK
-        run: ./gradlew --no-daemon assembleDebug lintDebug
+        # Maven Central sometimes rate-limits CI runners (HTTP 429): retry once after a pause.
+        run: ./gradlew --no-daemon assembleDebug lintDebug || { sleep 60; ./gradlew --no-daemon assembleDebug lintDebug; }
       - name: Lint findings
         if: always()
         run: cat app/build/reports/lint-results-debug.txt || true
