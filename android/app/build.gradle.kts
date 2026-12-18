@@ -32,8 +32,7 @@ android {
     }
 
     lint {
-        textReport = true
-        textOutput = file("stdout") // show findings in the build log (and CI)
+        textReport = true // build/reports/lint-results-debug.txt, printed by CI
     }
 
     // The web UI is the repository's own index.html, copied in at build time
