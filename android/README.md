@@ -54,6 +54,12 @@ on Google Play it must be signed with your own key — see
 [Sign your app](https://developer.android.com/studio/publish/app-signing). Never commit
 the keystore (the `.gitignore` here excludes `*.jks` and `*.keystore`).
 
+### Versions
+
+The app targets Android 16 (API 36) with Android Gradle Plugin 8.13, Kotlin 2.2 and
+Media3 1.11. Lint suggests API 37 and `androidx.core` 1.20; both need Android Gradle
+Plugin 9, a larger upgrade left for later.
+
 ## How it fits together
 
 | File | Role |
