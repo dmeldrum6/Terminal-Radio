@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">GRID.FM</string>
+    <string name="share_title">Share station</string>
+    <string name="copied">Copied</string>
+    <string name="no_browser">No app can open this link</string>
+</resources>

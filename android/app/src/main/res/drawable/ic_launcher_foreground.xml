@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A broadcast tower: a dot with radio waves on either side, in the app's neon cyan.
+     Drawn inside the adaptive icon's 66dp safe zone (21..87 of 108). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#00F0FF"
+        android:pathData="M54,48a6,6 0,1 1,0 12a6,6 0,1 1,0 -12z" />
+    <path
+        android:strokeColor="#00F0FF"
+        android:strokeWidth="4"
+        android:strokeLineCap="round"
+        android:pathData="M43,43a15.5,15.5 0,0 0,0 22M65,43a15.5,15.5 0,0 1,0 22" />
+    <path
+        android:strokeColor="#0077FF"
+        android:strokeWidth="4"
+        android:strokeLineCap="round"
+        android:pathData="M35,35a27,27 0,0 0,0 38M73,35a27,27 0,0 1,0 38" />
+</vector>

@@ -1009,6 +1009,9 @@
 
     .mmp-info { flex: 1; min-width: 0; }
     .mmp-status {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
       font-size: 10px;
       letter-spacing: 2px;
       color: var(--cyan-dim);
@@ -1230,6 +1233,31 @@
     letter-spacing: 1px;
   }
   .help-btn:hover { color: var(--cyan); border-color: var(--cyan); }
+
+  /* Touch screens: finger-sized targets (about 44px) for the small controls */
+  @media (pointer: coarse) {
+    .station-actions {
+      display: grid;
+      grid-template-columns: 44px 44px;
+      grid-template-rows: 1fr auto;
+      align-items: center;
+      justify-items: center;
+      padding: 0 2px;
+      gap: 0;
+    }
+    .fav-btn, .vote-btn { width: 44px; min-height: 40px; }
+    .fav-btn { grid-row: 1 / 3; font-size: 18px; }
+    .vote-btn { font-size: 14px; }
+    .vote-count { grid-column: 2; line-height: 1; padding-bottom: 4px; }
+    .quick-link { padding-top: 11px; padding-bottom: 11px; }
+    .mmp-btn { width: 44px; height: 44px; font-size: 15px; }
+    .mmp-play { width: 50px; height: 50px; font-size: 18px; }
+    .mob-tab-icon { font-size: 18px; }
+    .mob-tab-label { font-size: 10px; }
+  }
+
+  /* Android app: no physical keyboard to speak of */
+  .native-app #btn-help { display: none; }
 
   /* Respect the OS "reduce motion" setting: no flicker, glitch, blinking or spinning */
   @media (prefers-reduced-motion: reduce) {
@@ -1501,6 +1529,15 @@ const STREAM_CONNECT_TIMEOUT_MS = 10000; // per stream attempt before trying the
 const HLS_JS_URL = 'https://cdn.jsdelivr.net/npm/hls.js@1.6.19/dist/hls.light.min.js';
 const HLS_JS_SRI = 'sha384-iLLNHt3V/kPmTJ59eKPOjc+6Qf/z6IObViLeySBT6dkvUuCbmRSU82tfSlI2meV0';
 
+// ── Android app ──
+// The Android app (android/) shows this page in a WebView and provides
+// `window.GridFMNative`. Audio then plays in a native player instead of an
+// <audio> element, so it keeps going with the screen off, shows lock-screen
+// and notification controls, and reconnects when the phone moves between
+// Wi-Fi and mobile data. Events come back through `window.gridfmNative`.
+const NATIVE = (typeof window.GridFMNative === 'object' && window.GridFMNative) || null;
+if (NATIVE) document.documentElement.classList.add('native-app');
+
 const POPULAR_TAGS = [
   'pop','rock','jazz','classical','electronic','ambient',
   'hiphop','rnb','country','metal','indie','lounge',
@@ -1612,6 +1649,8 @@ const state = {
   sourceNode: null,
   // Stream connection
   playGen: 0,              // bumped on every start/stop; stale callbacks compare against it
+  announcedGen: -1,        // native player: the last request announced to screen readers
+  nowTitle: '',            // native player: the song now playing, if the station says
   candidates: [],          // [{ url, viz }] attempts for the current station, in order
   candIndex: 0,
   usingViz: false,         // true when the playing element feeds the analyser
@@ -2385,7 +2424,8 @@ function isHlsUrl(url, station) {
 // hls.js where the browser can't play them natively; hls.js feeds the element
 // through Media Source, so the visualizer works for those too.
 function streamCandidates(s) {
-  const pageIsHttps = location.protocol === 'https:';
+  // The native player isn't bound by mixed-content rules: it keeps http:// URLs.
+  const pageIsHttps = location.protocol === 'https:' && !NATIVE;
   const urls = [];
   for (const raw of [s.url_resolved, s.url]) {
     if (typeof raw !== 'string' || !raw.trim()) continue;
@@ -2398,6 +2438,7 @@ function streamCandidates(s) {
       urls.push(u);
     }
   }
+  if (NATIVE) return [...new Set(urls)].map(url => ({ url, hls: isHlsUrl(url, s) }));
   return [...new Set(urls)].flatMap(url =>
     isHlsUrl(url, s) && !nativeHls
       ? [{ url, viz: true, hls: true }]
@@ -2437,6 +2478,7 @@ function applyVolume() {
   const v = state.muted ? 0 : state.volume;
   audioViz.volume = v;
   audioPlain.volume = v;
+  if (NATIVE) { try { NATIVE.setVolume(v); } catch {} }
 }
 
 function setPhase(phase) {
@@ -2469,12 +2511,15 @@ function startStation(s) {
   state.usingViz = false;
   state.candidates = streamCandidates(s);
   state.candIndex = 0;
+  state.nowTitle = '';
   saveJSON('lastStation', snapshotStation(s));
   writeHash();
 
   // Setup audio context on first play (requires user gesture)
-  setupAudioContext();
-  if (state.audioCtx?.state === 'suspended') state.audioCtx.resume().catch(() => {});
+  if (!NATIVE) {
+    setupAudioContext();
+    if (state.audioCtx?.state === 'suspended') state.audioCtx.resume().catch(() => {});
+  }
 
   updateNowPlaying(s);
   updatePlayBtn();
@@ -2485,7 +2530,112 @@ function startStation(s) {
   apiFetch(`/json/url/${encodeURIComponent(s.stationuuid)}`).catch(() => {});
 
   requestViz();
-  tryCandidate(gen);
+  if (NATIVE) nativePlay(gen, s);
+  else tryCandidate(gen);
+}
+
+// ── Native playback (Android app) ──
+// The native player tries the stream URLs in order, reconnects on its own when
+// the connection drops or the network changes, and reports back via onEvent.
+function nativePlay(gen, s) {
+  const art = safeHttpUrl(s.favicon, true);
+  const tags = (s.tags || '').split(',').filter(Boolean).slice(0, 3).join(', ');
+  setPhase('connecting');
+  setStatus(`CONNECTING: ${s.name || ''}`);
+  try {
+    NATIVE.play(JSON.stringify({
+      gen,
+      streams: state.candidates,
+      title: s.name || 'Unknown station',
+      artist: [s.country, tags].filter(Boolean).join(' · '),
+      artwork: art ? art.href : '',
+      station: snapshotStation(s),
+    }));
+  } catch {
+    showStreamError(s);
+  }
+}
+
+// Reflect a pause that came from outside the page: the notification, a
+// headset button, unplugged headphones or another app taking the audio.
+function nativePaused() {
+  state.isPlaying = false;
+  state.phase = 'stopped';
+  updatePlayBtn();
+  refreshListHighlight();
+  requestViz();
+  setStatus('PLAYBACK PAUSED');
+}
+
+const NATIVE_ACTIVE = new Set(['connecting', 'reconnecting', 'waiting', 'buffering', 'streaming']);
+
+window.gridfmNative = {
+  onEvent(ev) {
+    if (!ev || typeof ev !== 'object') return;
+    if (ev.type === 'command') {
+      if (ev.action === 'next') stepStation(1);
+      else if (ev.action === 'previous') stepStation(-1);
+      return;
+    }
+    const s = state.currentStation;
+    if (!s || ev.gen !== state.playGen) return; // about an older request
+    if (NATIVE_ACTIVE.has(ev.type) && !state.isPlaying) {
+      state.isPlaying = true; // resumed from the notification or a headset
+      updatePlayBtn();
+      refreshListHighlight();
+    }
+    const name = s.name || '';
+    switch (ev.type) {
+      case 'connecting':
+        setPhase('connecting');
+        setStatus(`CONNECTING${ev.total > 1 ? ` [${ev.attempt}/${ev.total}]` : ''}: ${name}`);
+        break;
+      case 'reconnecting':
+        setPhase('connecting');
+        setStatus(`SIGNAL LOST — RECONNECTING: ${name}`);
+        break;
+      case 'waiting':
+        setPhase('connecting');
+        setStatus('NO NETWORK — WAITING FOR WI-FI OR MOBILE DATA...');
+        break;
+      case 'buffering':
+        setPhase('buffering');
+        setStatus('BUFFERING...');
+        break;
+      case 'streaming':
+        setPhase('streaming');
+        setStatus(`STREAMING: ${name}`);
+        if (state.announcedGen !== ev.gen) {
+          state.announcedGen = ev.gen;
+          announce(`Now playing ${name || 'station'}`);
+        }
+        break;
+      case 'title': // the song now playing, when the station sends it
+        state.nowTitle = String(ev.title || '');
+        if (state.isPlaying) setStatus(`♪ ${state.nowTitle}`);
+        updateMiniPlayer();
+        break;
+      case 'paused':
+        nativePaused();
+        break;
+      case 'failed':
+        showStreamError(s);
+        break;
+    }
+  },
+};
+
+// After the app was closed and reopened while the radio kept playing, pick up
+// the native player's station and state.
+function restoreNativeState() {
+  let ns = null;
+  try { ns = JSON.parse(NATIVE.getState()); } catch {}
+  if (!ns?.station?.stationuuid || !Number.isInteger(ns.gen)) return false;
+  selectStation(ns.station);
+  state.playGen = ns.gen;
+  if (NATIVE_ACTIVE.has(ns.status)) window.gridfmNative.onEvent({ type: ns.status, gen: ns.gen });
+  else if (ns.status === 'paused') setStatus('PLAYBACK PAUSED');
+  return true;
 }
 
 let detachAttempt = null;
@@ -2591,7 +2741,9 @@ function stopPlayback(msg = 'PLAYBACK STOPPED', { keepSource = false } = {}) {
   state.playGen++;
   detachAttempt?.();
   detachAttempt = null;
-  if (keepSource) {
+  if (NATIVE) {
+    try { NATIVE.stop(); } catch {}
+  } else if (keepSource) {
     audioViz.pause();
     audioPlain.pause();
   } else {
@@ -2687,7 +2839,8 @@ function updatePlayBtn() {
 }
 
 // ── Media Session (lock screen, notification and hardware media keys) ──
-const hasMediaSession = 'mediaSession' in navigator;
+// In the Android app the native player owns the media session.
+const hasMediaSession = 'mediaSession' in navigator && !NATIVE;
 
 function updateMediaSession(stationChanged = false) {
   if (!hasMediaSession) return;
@@ -2817,13 +2970,28 @@ els.btnVote.addEventListener('click', () => {
 els.btnCopyUrl.addEventListener('click', () => {
   if (!state.currentStation) return;
   const url = state.currentStation.url_resolved || state.currentStation.url;
-  navigator.clipboard.writeText(url)
+  copyText(url)
     .then(() => setStatus('STREAM URL COPIED TO CLIPBOARD'))
     .catch(() => setStatus('COULD NOT COPY STREAM URL'));
 });
 
+function copyText(text) {
+  if (NATIVE) {
+    try { NATIVE.copyText(text); return Promise.resolve(); } catch (e) { return Promise.reject(e); }
+  }
+  return navigator.clipboard.writeText(text);
+}
+
 els.btnShare.addEventListener('click', () => {
   if (!state.currentStation) return;
+  if (NATIVE) {
+    // The app's own page address means nothing outside it: share the station instead.
+    const s = state.currentStation;
+    const home = safeHttpUrl(s.homepage);
+    const lines = [s.name || 'Radio station', home?.href, s.url_resolved || s.url].filter(Boolean);
+    try { NATIVE.share(s.name || 'GRID.FM', lines.join('\n')); } catch {}
+    return;
+  }
   navigator.clipboard.writeText(shareLink(state.currentStation))
     .then(() => setStatus('SHARE LINK COPIED TO CLIPBOARD'))
     .catch(() => setStatus('COULD NOT COPY SHARE LINK'));
@@ -2940,6 +3108,17 @@ function setMobileTab(tab) {
 document.querySelectorAll('.mob-tab').forEach(t =>
   t.addEventListener('click', () => setMobileTab(t.dataset.tab)));
 
+// Android back button (called by the app): close the open panel or dialog.
+// Returns false when there is nothing to close, and the app goes to the background.
+window.gridfmBack = () => {
+  if (els.modal.classList.contains('show')) { closeHelp(); return true; }
+  if (window.innerWidth <= 600 && !$('mob-tab-stations').classList.contains('active')) {
+    setMobileTab('stations');
+    return true;
+  }
+  return false;
+};
+
 els.mmpPlay.addEventListener('click', togglePlay);
 els.mmpPrev.addEventListener('click', () => stepStation(-1));
 els.mmpNext.addEventListener('click', () => stepStation(1));
@@ -2954,6 +3133,7 @@ function updateMiniPlayer() {
       buffering: '◌  BUFFERING...',
       streaming: '▶  STREAMING',
     };
+    if (state.nowTitle) labels.streaming = `▶  ${state.nowTitle}`;
     els.mmpStatus.textContent = (state.isPlaying && labels[state.phase]) || '■  STOPPED';
     els.mmpPlay.textContent = state.isPlaying ? '■' : '▶';
     els.mmpPlay.setAttribute('aria-label', state.isPlaying ? 'Stop' : 'Play');
@@ -2974,14 +3154,34 @@ async function init() {
   initMediaSession();
   document.getElementById('mob-tab-stations').setAttribute('aria-current', 'true');
 
+  if (NATIVE) els.btnShare.textContent = '[ SHARE STATION ]';
+
   // A link (#station=… / #tag=…) wins over what was restored from last time.
   const link = readHash();
   const last = loadLastStation();
-  if (last && !link.station) selectStation(last);
+  const restored = NATIVE && restoreNativeState();
+  if (!restored && last && !link.station) selectStation(last);
 
+  await connectApi(link);
+}
+
+// Find an API node and load the first lists. With no network (a phone in a
+// dead zone, say) it tries again when the connection returns, or every 15 s.
+async function connectApi(link) {
   const ok = await discoverServer();
   if (!ok) {
     showError('API UNREACHABLE — CHECK NETWORK');
+    let retried = false;
+    const retry = () => {
+      if (retried) return;
+      retried = true;
+      window.removeEventListener('online', retry);
+      clearTimeout(timer);
+      showLoading();
+      connectApi(link);
+    };
+    window.addEventListener('online', retry);
+    const timer = setTimeout(retry, 15000);
     return;
   }
 
